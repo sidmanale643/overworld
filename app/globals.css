@@ -1,0 +1,22 @@
+/* "Colouring-in": a white sheet with ink line drawings. Colour only appears on what you have done.
+   Outline means not done. Solid colour means done. Text is always ink, even on colour.
+   This file is only the reset, tokens and font. Everything else lives in each page's own folder. */
+:root {
+  color-scheme: light;
+  --ink: #1D1B54; --soft: #5B5987; --line: #BDBCDA; --sheet: #FFFFFF;
+  --train: #FFB21E; --water: #3FA9F5; --park: #2FAE66; --food: #FF6B4A; --pink: #FF8FB8;
+  --font: var(--f-latin), var(--f-deva), var(--f-beng), var(--f-gujr), var(--f-guru), var(--f-knda),
+    var(--f-mlym), var(--f-orya), var(--f-taml), var(--f-telu), sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--sheet); color: var(--ink); font: 500 18px/1.4 var(--font); font-variant-numeric: tabular-nums; overflow-x: clip; }
+h1, h2, h3 { font-stretch: 125%; font-weight: 800; line-height: 1.02; letter-spacing: -.01em; }
+b, strong { font-weight: 700; }
+ul, ol { list-style: none; }
+svg { display: block; overflow: visible; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--water); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
