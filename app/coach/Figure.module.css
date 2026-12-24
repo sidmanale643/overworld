@@ -1,0 +1,17 @@
+.figure { width: 100%; height: auto; }
+.body { transform-origin: 150px 240px; animation: breathe 4s ease-in-out infinite; }
+.head { transform-origin: 150px 135px; transition: transform .25s; }
+.eyes { transform-origin: 150px 97px; animation: blink 5s infinite; }
+.listening .head { transform: rotate(7deg); }
+.thinking .head { transform: rotate(-5deg); }
+.talking .head { animation: nod 1.4s ease-in-out infinite; }
+.cheering .body { animation: hop .45s ease-in-out 3; }
+.speak { transform-origin: 150px 123px; animation: speak .32s ease-in-out infinite alternate; }
+.point { transform-origin: 218px 180px; animation: point 1.4s ease-in-out infinite; }
+/* The hands stay on the board, so breathing only stretches the body a little. */
+@keyframes breathe { 50% { transform: scaleY(1.008); } }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+@keyframes nod { 50% { transform: rotate(2.5deg); } }
+@keyframes speak { from { transform: scaleY(.35); } to { transform: scaleY(1.25); } }
+@keyframes point { 50% { transform: rotate(-4deg); } }
+@keyframes hop { 50% { transform: scaleY(1.05); } }

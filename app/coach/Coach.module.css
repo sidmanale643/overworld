@@ -1,0 +1,21 @@
+/* Wide: the coach and the plan on the left, the chat on the right. */
+.page { --kb: 0px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 64px; align-items: start; }
+.side { padding: 20px 0 32px; }
+.chat { height: calc(100dvh - 80px); min-height: 560px; padding: 20px 0 32px; display: flex; flex-direction: column; }
+.loading { flex: 1; }
+.probe { position: fixed; bottom: 0; width: 0; height: 0; visibility: hidden; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* When the left side is taller than the window, the chat stays put while it scrolls. */
+@media (min-width: 768px) and (min-height: 620px) { .chat { position: sticky; top: 0; } }
+
+@media (max-width: 1239px) { .page { grid-template-columns: 340px minmax(0, 1fr); column-gap: 44px; } }
+@media (max-width: 1023px) { .page { padding: 0 32px; grid-template-columns: 272px minmax(0, 1fr); column-gap: 32px; } }
+
+/* Phone: one column that scrolls. The coach leans on the plan, which folds into a bar, and the
+   message box is fixed above the tab bar, or above the keyboard when it is open. */
+@media (max-width: 767px) {
+  .page { --tabs: calc(68px + env(safe-area-inset-bottom)); --lift: max(var(--tabs), var(--kb)); --composer: 66px;
+    display: flex; flex-direction: column; align-items: stretch; min-height: calc(100dvh - 60px); padding: 8px 20px calc(var(--lift) + var(--composer) + 20px); }
+  .chat, .side { display: contents; }
+}

@@ -4,7 +4,7 @@ Overworld is a fitness game, built as a Next.js web app for the Sarvam hackathon
 
 ## Status
 
-Early setup. The repository has the app's configuration and shared layout, styles and icon. Pages are being added one pull request at a time.
+The repository has the app's setup and the coach. The other pages are being added one pull request at a time.
 
 ## Run it
 
@@ -13,4 +13,4 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. `npm run typecheck` checks the types and `npm run build` makes a production build.
+Then open http://localhost:3000. The coach is at `/coach`. It needs a Sarvam API key: copy `.env.example` to `.env.local` and add yours. `npm run typecheck` checks the types and `npm run build` makes a production build.

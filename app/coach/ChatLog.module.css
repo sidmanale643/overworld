@@ -1,0 +1,39 @@
+/* The side padding leaves room for focus rings and the speaker's hit area inside the scrolling box. */
+.log { flex: 1; margin: 0 -14px; padding: 6px 14px 20px; overflow-y: auto; font-size: 21px; }
+/* A line at the top once messages pass beneath it. A background, so it lines up with the text and not the side padding. */
+.scrolled { background: linear-gradient(var(--line), var(--line)) 14px 0 / calc(100% - 28px) 1.5px no-repeat; }
+.log > * + .mine { margin-top: 26px; }
+.mine { width: fit-content; max-width: min(620px, 88%); margin-left: auto; padding: 13px 22px 10px; border-radius: 22px 22px 5px 22px; background: var(--ink); color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.reply { margin-top: 16px; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 18px; align-items: end; }
+.face { width: 52px; height: 54px; }
+/* What the coach says, in a bubble with its tail at the coach's mouth. */
+.says { position: relative; width: fit-content; max-width: min(740px, 100%); padding: 11px 8px 9px 22px; border: 2.5px solid var(--ink); border-radius: 22px; background: #fff; display: flex; align-items: flex-end; gap: 6px; }
+.says::before { content: ''; position: absolute; left: -10px; bottom: 19px; width: 16px; height: 16px; border: solid var(--ink); border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 4px; background: #fff; transform: rotate(45deg); }
+.says p { overflow-wrap: anywhere; padding: 2px 0 1px; text-wrap: pretty; }
+.speaker { flex: none; width: 44px; height: 44px; margin: -6px 0; border-radius: 14px; display: grid; place-items: center; }
+.speaker:hover { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.speaker[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.speaker[aria-pressed='true'] .wave { animation: wave 1s ease-in-out infinite; }
+.speaker[aria-pressed='true'] .wave + .wave { animation-delay: .25s; }
+@keyframes wave { 50% { opacity: .15; } }
+
+.retry { display: flex; margin: 12px 0 0 70px; }
+.right { margin-left: auto; }
+.waiting { height: 54px; padding: 0 22px; align-items: center; gap: 7px; }
+.waiting i { width: 10px; height: 10px; border: 2.5px solid var(--ink); border-radius: 5px; animation: dot 1s ease-in-out infinite; }
+.waiting i:nth-child(2) { animation-delay: .15s; }
+.waiting i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 40% { background: var(--ink); } }
+
+@media (max-width: 1239px) { .log { font-size: 20px; } }
+@media (max-width: 767px) {
+  .log { order: 4; flex: none; margin: 4px 0 0; padding: 6px 0 0; overflow: visible; font-size: 18px; }
+  .mine { max-width: 86%; padding: 12px 18px 9px; }
+  .reply { grid-template-columns: 38px minmax(0, 1fr); column-gap: 14px; }
+  .face { width: 38px; height: 40px; }
+  .says { padding: 9px 4px 7px 16px; border-radius: 18px; gap: 2px; }
+  .says::before { bottom: 16px; }
+  .retry { margin-left: 52px; }
+  .right { margin-left: auto; }
+  .waiting { height: 46px; padding: 0 18px; }
+}
