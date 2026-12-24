@@ -1,0 +1,106 @@
+/* The page is full width so that the ground line reaches both edges. Each part inside keeps to the 1440px sheet. */
+.main { padding: 32px 0 44px; }
+.head, .streetInner, .columns { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 48px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.head h1 { font-size: 64px; overflow-wrap: anywhere; }
+.head p { margin-top: 11px; font-size: 20px; }
+
+/* Houses */
+.street { margin-top: 20px; border-bottom: 2.5px solid var(--ink); --wall: 2.5px; --window: 1.8px; }
+.streetInner { display: grid; grid-template-columns: 1fr 1fr; }
+.row { display: grid; grid-template-columns: repeat(10, 1fr); margin-bottom: -1.25px; }
+.house { width: 100%; height: auto; fill: #fff; stroke: var(--ink); stroke-width: var(--wall); stroke-linecap: round; stroke-linejoin: round; }
+.house * { vector-effect: non-scaling-stroke; }
+.house .window { stroke-width: var(--window); }
+.done .wall { fill: var(--train); }
+.done .door { fill: var(--ink); }
+
+/* The form on the left, the gym and account on the right */
+.columns { margin-top: 53px; display: grid; grid-template-columns: 736fr 536fr; gap: 72px; align-items: start; }
+
+.line { display: grid; grid-template-columns: 156px 1fr; align-items: center; margin-bottom: 20px; }
+.line > label, .line > span { font-size: 19px; font-weight: 700; }
+.form input { height: 56px; }
+.form button { transition: background-color .2s, border-color .2s, color .2s; }
+.error { margin-top: 6px; font-weight: 600; }
+.units { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.save { padding-left: 156px; }
+.save button.saved { background: var(--park); border-color: var(--ink); color: var(--ink); }
+
+.map { position: relative; height: 300px; border: 2.5px solid var(--ink); border-radius: 23px; background: #fff; overflow: hidden; }
+.blocks { position: absolute; left: 50%; top: 50%; margin: -150px 0 0 -268px; stroke-width: 2.5; }
+/* --x and --y place the tip. The clamp keeps a pin that was saved on a wide map in view on a narrow one. */
+.pin { position: absolute; left: clamp(42px, calc(50% + var(--x)), calc(100% - 42px)); top: clamp(114px, calc(50% + var(--y)), calc(100% - 8px)); width: 72px; height: 106px; margin: -106px 0 0 -36px; border-radius: 36px; }
+.pinShape { fill: #fff; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; transition: fill .15s; }
+.pinIcon { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s; }
+.pinMoving { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pinMoving:active { cursor: grabbing; }
+.pinMoving .pinShape { fill: var(--ink); }
+.pinMoving .pinIcon { stroke: #fff; }
+
+.gym, .account { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.gym { margin-top: 12px; }
+.gymButtons { flex: none; display: flex; gap: 8px; }
+.account { margin-top: 26px; padding-top: 18px; border-top: 1.5px solid var(--line); }
+.account b { display: block; overflow-wrap: anywhere; }
+.account a { flex: none; }
+.delete { line-height: 1.4; }
+.note { margin-top: 10px; font-weight: 600; }
+.note:empty { margin: 0; }
+@media (pointer: coarse) { .keys { display: none; } }
+@media not (pointer: coarse) { .touch { display: none; } }
+
+.dialog { width: 460px; max-width: calc(100% - 40px); margin: auto; border: 2.5px solid var(--ink); border-radius: 24px; background: #fff; color: var(--ink); }
+.dialog::backdrop { background: rgb(255 255 255 / .85); }
+.dialogInner { padding: 28px; }
+.dialog h2 { font-size: 28px; line-height: 1.15; }
+.dialog p { margin-top: 10px; }
+.dialogButtons { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 1239px) {
+  .street { --wall: 2.2px; --window: 1.5px; }
+  .columns { gap: 48px; }
+}
+@media (max-width: 1023px) {
+  .main { padding: 24px 0 40px; }
+  .head, .streetInner, .columns { padding: 0 32px; }
+  .street { --wall: 2px; --window: 1.3px; }
+  .columns { margin-top: 44px; grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .main { padding: 16px 0 calc(96px + env(safe-area-inset-bottom)); }
+  .head, .columns { padding: 0 20px; }
+  .head h1 { font-size: clamp(38px, 11.2vw, 44px); }
+  .head p { margin-top: 8px; font-size: 18px; text-wrap: balance; }
+
+  .street { margin-top: 18px; border: 0; }
+  .streetInner { grid-template-columns: 1fr; gap: 14px; padding: 0; }
+  .row { margin: 0; padding: 0 18px 0 20px; border-bottom: 2.5px solid var(--ink); }
+  .house { margin-bottom: -1.25px; }
+
+  .columns { margin-top: 32px; gap: 40px; }
+  .line { grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
+  .line > label, .line > span { font-size: 18px; }
+
+  .line .fill { flex-wrap: nowrap; }
+  .line .fill button { flex: 1 0 auto; padding-inline: 6px; font-size: 17px; line-height: 25px; }
+
+  /* While there is something to save, the button waits just above the tab bar until the form ends. */
+  .save { margin: 0 -20px; padding: 8px 20px; background: #fff; }
+  .save button { width: 100%; }
+  .stick { position: sticky; z-index: 5; bottom: calc(68px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--line); }
+
+  .map { height: 280px; }
+  .gym { flex-direction: column; align-items: stretch; gap: 12px; }
+  .gymButtons > * { flex: 1; }
+  .delete { height: 44px; margin-bottom: -10px; }
+
+  /* Anything scrolled to by the keyboard or a script stops clear of the tab bar, and of the save button in the form. */
+  .form input, .form button { scroll-margin-bottom: 170px; }
+  .side button, .side a, .note { scroll-margin-bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+  .dialogInner { padding: 24px 20px 20px; }
+  .dialog h2 { font-size: 24px; }
+  .dialogButtons > * { flex: 1 1 100%; }
+}
