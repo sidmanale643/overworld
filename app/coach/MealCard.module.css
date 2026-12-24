@@ -1,0 +1,29 @@
+.wrap { container-type: inline-size; grid-column: 2; width: min(560px, 100%); margin-top: 12px; }
+.card { border: 2.5px solid var(--ink); border-radius: 22px; padding: 16px 22px 18px; background: #fff; font-size: 20px; transition: background-color .35s; }
+.logged { background: var(--food); }
+.card li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.kcal { white-space: nowrap; }
+.card .changing { display: grid; grid-template-columns: 1fr auto 92px; }
+.changing .kcal { text-align: right; }
+.card .sum { margin-top: 6px; padding-top: 10px; border-top: 1.5px solid var(--line); font-weight: 700; transition: border-color .35s; }
+.logged .sum { border-top-color: var(--ink); }
+
+.stepper { display: flex; align-items: center; }
+.stepper button { width: 44px; height: 44px; border: 2.5px solid var(--ink); border-radius: 13px; background: #fff; display: grid; place-items: center; }
+.stepper button:active { background: var(--ink); color: #fff; }
+.stepper button:disabled { border-color: var(--line); color: var(--line); background: #fff; cursor: default; }
+.stepper output { width: 104px; padding-top: 3px; text-align: center; font-weight: 600; white-space: nowrap; }
+
+.row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
+.done { height: 48px; padding: 2px 8px 0 0; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; white-space: nowrap; }
+
+/* Narrow card: the kcal goes under the name so the stepper has room. */
+@container (max-width: 440px) {
+  .card { padding: 13px 18px 16px; font-size: 18px; }
+  .card .changing { grid-template: 'name step' auto 'kcal step' auto / 1fr auto; row-gap: 0; padding: 7px 0; }
+  .changing .name { grid-area: name; align-self: end; line-height: 1.25; }
+  .changing .stepper { grid-area: step; }
+  .changing .kcal { grid-area: kcal; align-self: start; text-align: left; color: var(--soft); font-size: 16px; line-height: 1.25; }
+  .stepper output { width: 84px; }
+}
+@media (max-width: 767px) { .wrap { grid-column: 1 / -1; } }

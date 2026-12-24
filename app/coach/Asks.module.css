@@ -1,0 +1,12 @@
+.start { flex: 1; padding: 10px 6px; margin: 0 -6px; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; font-size: 21px; }
+.start ul { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ask { width: 100%; min-height: 84px; padding: 12px 20px 10px; border: 2.5px solid var(--ink); border-radius: 22px; background: #fff; font-size: 20px; font-weight: 700; line-height: 1.25; text-align: left; }
+.ask:hover:enabled { background: var(--ink); color: #fff; }
+.ask:disabled { border-color: var(--line); color: var(--soft); cursor: default; }
+
+@media (max-width: 1023px) { .ask { font-size: 18px; padding: 10px 16px 8px; } }
+@media (max-width: 767px) {
+  .start { order: 4; flex: none; margin: 0; padding: 16px 0 0; overflow: visible; font-size: 18px; }
+  .start ul { margin-top: 14px; gap: 10px; }
+  .ask { min-height: 72px; border-radius: 18px; }
+}
