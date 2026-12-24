@@ -1,0 +1,36 @@
+.bar { position: relative; z-index: 10; width: 100%; max-width: 1440px; height: 80px; margin: 0 auto; padding: 0 48px; display: flex; align-items: center; gap: 40px; }
+.name { font-size: 26px; font-weight: 800; font-stretch: 125%; line-height: 1.02; letter-spacing: -.01em; }
+.links { display: flex; gap: 4px; }
+.links a { padding: 9px 16px 7px; border-radius: 12px; font-size: 19px; font-weight: 600; }
+.links a:hover { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.links a.on { background: var(--ink); color: #fff; }
+.me { margin-left: auto; display: flex; align-items: center; gap: 14px; font-weight: 600; white-space: nowrap; }
+.houses { flex: none; width: 238px; height: 20px; }
+.xp { color: var(--soft); }
+.meter { display: none; width: 56px; height: 14px; border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; background: #fff; }
+.meter i { display: block; height: 100%; background: var(--train); border-right: 2px solid var(--ink); }
+.face { flex: none; width: 44px; height: 44px; border: 2.5px solid var(--ink); border-radius: 22px; display: grid; place-items: center; padding-top: 2px; font-size: 19px; font-weight: 700; }
+.faceOn { background: var(--ink); color: #fff; }
+.tabs { display: none; }
+
+@media (max-width: 1239px) { .houses { display: none; } .bar { gap: 24px; } }
+@media (max-width: 1023px) { .xp { display: none; } .meter { display: block; } .bar { padding: 0 32px; } }
+/* Just above each breakpoint the bar is a little too full, so it tightens up there. */
+@media (min-width: 1240px) and (max-width: 1290px) { .bar { gap: 22px; } .me { gap: 12px; } }
+@media (min-width: 768px) and (max-width: 920px) {
+  .bar { gap: 16px; }
+  .links { gap: 0; }
+  .links a { padding: 9px 8px 7px; font-size: 18px; }
+  .me { gap: 10px; }
+}
+@media (max-width: 767px) {
+  .bar { height: 60px; padding: 0 20px; }
+  .name { padding: 11px 0; font-size: 22px; }
+  .links { display: none; }
+  .me { gap: 10px; font-size: 16px; }
+  .face { width: 40px; height: 40px; font-size: 17px; }
+  .tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); background: #fff; border-top: 2.5px solid var(--ink); }
+  .tabs a { display: grid; justify-items: center; gap: 2px; font-size: 13px; line-height: 1.2; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .tabs a span { width: 52px; height: 34px; border-radius: 12px; display: grid; place-items: center; }
+  .tabs a.tabOn span { background: var(--ink); color: #fff; }
+}

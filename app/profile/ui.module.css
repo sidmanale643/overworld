@@ -1,0 +1,17 @@
+/* The design's shared controls. This copy belongs to this page: change it freely. */
+.page { width: 100%; max-width: 1440px; margin: 0 auto; padding: 32px 48px 44px; }
+.soft { color: var(--soft); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 60px; padding: 3px 28px 0; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 700; white-space: nowrap; }
+.go { background: var(--ink); color: #fff; }
+.small { height: 48px; padding: 2px 18px 0; font-size: 18px; border-radius: 13px; }
+.icon { width: 60px; padding: 0; }
+.small.icon { width: 48px; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { border-color: var(--line); color: var(--soft); background: #fff; cursor: default; }
+.link { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pick { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick button { padding: 9px 18px 7px; border: 2.5px solid var(--ink); border-radius: 13px; background: #fff; font-weight: 600; line-height: 1.4; }
+.pick button[aria-pressed='true'], .pick button[aria-checked='true'] { background: var(--ink); color: #fff; }
+.field { width: 100%; height: 60px; border: 2.5px solid var(--ink); border-radius: 16px; display: flex; align-items: center; padding: 3px 20px 0; font-size: 20px; background: #fff; }
+@media (max-width: 1023px) { .page { padding: 24px 32px 40px; } }
+@media (max-width: 767px) { .page { padding: 16px 20px calc(96px + env(safe-area-inset-bottom)); } }
