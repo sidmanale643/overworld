@@ -2,22 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AddFood } from './AddFood';
-import { LOGGED, MEALS, START_MEAL, type Meal } from './data';
-import type { Nutrition } from './foods';
+import { LOGGED, MEALS, START_MEAL, totalOf, type Entry, type Meal } from './data';
+import { MealFoods } from './MealFoods';
 import { Plate } from './Plate';
 import { Water } from './Water';
 import s from './FoodDay.module.css';
 import ui from './ui.module.css';
 
-const NONE: Nutrition = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
-const add = (a: Nutrition, b: Nutrition): Nutrition => ({
-  kcal: a.kcal + b.kcal, protein: a.protein + b.protein, carbs: a.carbs + b.carbs, fat: a.fat + b.fat,
-});
-
 export function FoodDay() {
   const [logged, setLogged] = useState(LOGGED);
   const [meal, setMeal] = useState<Meal>(START_MEAL);
-  const [last, setLast] = useState<{ meal: Meal; before: Nutrition | null } | null>(null);
+  const [last, setLast] = useState<{ meal: Meal; before: Entry[] } | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const plate = useRef<HTMLDivElement>(null);
 
@@ -28,9 +23,9 @@ export function FoodDay() {
     return () => clearTimeout(timer);
   }, [last]);
 
-  const total = MEALS.reduce((sum, m) => add(sum, logged[m.id] ?? NONE), NONE);
+  const total = totalOf(MEALS.flatMap((m) => logged[m.id]));
 
-  function log(food: Nutrition) {
+  function log(foods: Entry[]) {
     // On a phone the plate is far above the button: go back to it, so the bowl is seen filling in.
     const box = plate.current?.getBoundingClientRect();
     const away = !!box && box.top + box.height / 2 < 0;
@@ -40,7 +35,7 @@ export function FoodDay() {
     }
     setScrolled(away);
     setLast({ meal, before: logged[meal] });
-    setLogged({ ...logged, [meal]: add(logged[meal] ?? NONE, food) });
+    setLogged({ ...logged, [meal]: [...logged[meal], ...foods] });
   }
 
   function undo() {
@@ -66,6 +61,9 @@ export function FoodDay() {
         <div className={s.add}>
           <AddFood meal={meal} onMeal={setMeal} onLog={log} addedTo={last?.meal} onUndo={undo} onPick={() => setLast(null)} />
         </div>
+        {logged[meal].length > 0 && (
+          <div className={s.eaten}><MealFoods label={MEALS.find((m) => m.id === meal)!.label} eaten={logged[meal]} /></div>
+        )}
         <div className={s.water}><Water /></div>
       </div>
     </main>
