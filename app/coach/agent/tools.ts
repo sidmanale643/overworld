@@ -7,12 +7,13 @@ import { LIFTS } from '../../progress/data';
 import { WORKOUTS } from '../../workout/data';
 import { LANG_IDS, PLAN, type LangId, type Meal, type MealItem } from '../data';
 import { loadFoods } from './foodList';
+import { Sandbox } from './sandbox';
 
 /* What the coach can look up and do. The food list comes from Supabase. The rest is still the pages' made-up data:
    when that is in the database too, only the insides of these tools need to change. */
 
-/** What the agent is told about each message besides the chat. */
-export const contextSchema = z.object({ lang: z.enum(LANG_IDS) });
+/** What the agent is told about each message besides the chat, and the machine its commands run on. */
+export const contextSchema = z.object({ lang: z.enum(LANG_IDS), sandbox: z.instanceof(Sandbox) });
 
 const facts = (f: Food, lang: LangId) => ({
   id: f.id, name: f.name, ...(lang !== 'en' && { also_written: f.names[lang] }), portion: f.portion, kcal: f.kcal, protein_g: f.protein, carbs_g: f.carbs, fat_g: f.fat,
@@ -121,5 +122,34 @@ const getFoodToday = tool(
   },
 );
 
+/** What bash can read. The profile stays out: no sum needs it, and these files go to Daytona. */
+const files = async () => ({
+  'foods.json': JSON.stringify((await loadFoods()).foods.map((f) => facts(f, 'en'))),
+  'training.json': await getTraining.invoke({}),
+  'today.json': await getFoodToday.invoke({}),
+});
+
+const bash = tool(
+  async ({ command }, runtime: ToolRuntime<unknown, typeof contextSchema>) => {
+    try {
+      return await runtime.context.sandbox.run(command, files);
+    } catch (error) {
+      if (runtime.signal?.aborted) throw error;
+      console.warn('Coach: bash failed.', error instanceof Error ? error.message : error);
+      return 'The command could not run. Do not try again. Answer from the other tools, or say you cannot work it out right now.';
+    }
+  },
+  {
+    name: 'bash',
+    description: `Run a bash command on a small Linux machine with python3 and no internet. Use it for sums, comparisons and rankings the other tools do not already answer, such as the foods with the most protein per kcal. Do not use it for what another tool gives directly. The person does not see commands or files, so do not mention them.
+The current folder has:
+- foods.json: every food in the list, as [{id, name, portion, kcal, protein_g, carbs_g, fat_g, estimate?}]. Numbers are for one portion.
+- training.json: what get_training gives, as {plan, workouts: [{name, minutes, exercises}], best_sets_fastest_gain_first}
+- today.json: what get_food_today gives, as {meals, water_litres, water_goal_litres}`,
+    schema: z.object({ command: z.string().trim().min(1).max(8000).describe('For example: python3 -c "import json; print(len(json.load(open(\'foods.json\'))))"') }),
+  },
+);
+
 export const PROPOSE_MEAL = proposeMeal.name;
-export const TOOLS = [findFoods, proposeMeal, getProfile, getTraining, getFoodToday];
+/** Without a Daytona key the coach has no bash, and the rest works as before. */
+export const TOOLS = [findFoods, proposeMeal, getProfile, getTraining, getFoodToday, ...(process.env.DAYTONA_API_KEY ? [bash] : [])];
