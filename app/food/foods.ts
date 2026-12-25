@@ -63,7 +63,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'dal-tadka', name: 'Dal tadka', portion: '1 bowl (150 g)', kcal: 218, protein: 13, carbs: 29, fat: 6,
-    also: ['dal', 'daal', 'dhal', 'tadka dal', 'dal fry', 'yellow dal'],
+    also: ['dal', 'daal', 'dhal', 'tadka dal', 'dal fry', 'yellow dal', 'daal tadka', 'dal tarka', 'daal fry'],
     names: {
       hi: ['दाल', 'दाल तड़का', 'तड़का दाल', 'दाल फ्राई'], bn: ['ডাল', 'ডাল তড়কা'], gu: ['દાળ', 'દાળ તડકા'], kn: ['ದಾಲ್', 'ದಾಲ್ ತಡ್ಕಾ'], ml: ['ദാൽ', 'പരിപ്പ് കറി', 'പരിപ്പുകറി'],
       mr: ['डाळ', 'वरण', 'दाल तडका'], or: ['ଡାଲି', 'ଡାଲି ତଡକା'], pa: ['ਦਾਲ', 'ਦਾਲ ਤੜਕਾ'], ta: ['தால்', 'பருப்பு'], te: ['పప్పు', 'దాల్'],
@@ -144,7 +144,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'aloo-paratha', name: 'Aloo paratha', portion: '1 piece (100 g)', kcal: 224, protein: 6, carbs: 37, fat: 7,
-    also: ['aloo parantha', 'potato paratha', 'alu paratha', 'aloo ka paratha'],
+    also: ['aloo parantha', 'potato paratha', 'alu paratha', 'aloo ka paratha', 'aloo parathas', 'aalu paratha'],
     names: {
       hi: ['आलू पराठा', 'आलू परांठा', 'आलू का पराठा'], bn: ['আলু পরোটা', 'আলুর পরোটা'], gu: ['આલુ પરાઠા', 'બટાકાના પરોઠા'], kn: ['ಆಲೂ ಪರಾಠಾ'], ml: ['ആലു പറാത്ത'],
       mr: ['आलू पराठा', 'बटाट्याचा पराठा'], or: ['ଆଳୁ ପରଟା', 'ଆଳୁ ପରଠା'], pa: ['ਆਲੂ ਪਰੌਂਠਾ', 'ਆਲੂ ਪਰਾਂਠਾ', 'ਆਲੂ ਵਾਲਾ ਪਰੌਂਠਾ'], ta: ['ஆலு பராத்தா', 'உருளைக்கிழங்கு பராத்தா'], te: ['ఆలూ పరాఠా', 'ఆలూ పరోటా'],
@@ -180,7 +180,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'toor-dal', name: 'Toor dal, cooked', portion: '1 bowl (150 g)', kcal: 182, protein: 10, carbs: 35, fat: 1,
-    also: ['toor dal', 'tur dal', 'tuvar dal', 'arhar dal', 'arhar', 'pigeon peas'],
+    also: ['toor dal', 'tur dal', 'tuvar dal', 'arhar dal', 'arhar', 'pigeon peas', 'toor daal', 'tur daal', 'arhar daal'],
     names: {
       hi: ['अरहर दाल', 'अरहर की दाल', 'तूर दाल', 'तुअर दाल'], bn: ['অড়হর ডাল'], gu: ['તુવેર દાળ', 'તુવેરની દાળ'], kn: ['ತೊಗರಿ ಬೇಳೆ', 'ತೊಗರಿಬೇಳೆ'], ml: ['തുവരപ്പരിപ്പ്', 'തുവര പരിപ്പ്'],
       mr: ['तूर डाळ', 'तुरीची डाळ'], or: ['ହରଡ଼ ଡାଲି'], pa: ['ਅਰਹਰ ਦੀ ਦਾਲ', 'ਤੂਰ ਦਾਲ'], ta: ['துவரம் பருப்பு', 'துவரம்பருப்பு'], te: ['కందిపప్పు', 'కంది పప్పు'],
@@ -189,7 +189,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'moong-dal', name: 'Moong dal, cooked', portion: '1 bowl (150 g)', kcal: 158, protein: 11, carbs: 29, fat: 1,
-    also: ['moong dal', 'mung dal', 'moong', 'mung beans', 'green gram'],
+    also: ['moong dal', 'mung dal', 'moong', 'mung beans', 'green gram', 'moong daal', 'mung daal'],
     names: {
       hi: ['मूंग दाल', 'मूँग दाल', 'मूंग की दाल'], bn: ['মুগ ডাল', 'মুগের ডাল'], gu: ['મગની દાળ', 'મગ દાળ'], kn: ['ಹೆಸರು ಬೇಳೆ', 'ಹೆಸರುಬೇಳೆ'], ml: ['ചെറുപയർ പരിപ്പ്', 'ചെറുപയർ'],
       mr: ['मूग डाळ', 'मुगाची डाळ'], or: ['ମୁଗ ଡାଲି'], pa: ['ਮੂੰਗ ਦਾਲ', 'ਮੂੰਗੀ ਦੀ ਦਾਲ'], ta: ['பாசிப்பருப்பு', 'பாசிப் பருப்பு'], te: ['పెసరపప్పు', 'పెసర పప్పు'],
@@ -198,7 +198,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'masoor-dal', name: 'Masoor dal, cooked', portion: '1 bowl (150 g)', kcal: 174, protein: 14, carbs: 30, fat: 1,
-    also: ['masoor dal', 'masur dal', 'red lentils', 'lentils', 'masoor'],
+    also: ['masoor dal', 'masur dal', 'red lentils', 'lentils', 'masoor', 'masoor daal'],
     names: {
       hi: ['मसूर दाल', 'मसूर की दाल'], bn: ['মসুর ডাল', 'মুসুর ডাল'], gu: ['મસૂરની દાળ', 'મસૂર દાળ'], kn: ['ಮಸೂರ್ ಬೇಳೆ'], ml: ['മസൂർ പരിപ്പ്'],
       mr: ['मसूर डाळ', 'मसुराची डाळ'], or: ['ମସୁର ଡାଲି'], pa: ['ਮਸਰ ਦੀ ਦਾਲ', 'ਮਸੂਰ ਦਾਲ'], ta: ['மசூர் பருப்பு', 'மைசூர் பருப்பு'], te: ['ఎర్ర కందిపప్పు', 'మసూర్ పప్పు'],
@@ -207,7 +207,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'chana-dal', name: 'Chana dal, cooked', portion: '1 bowl (150 g)', kcal: 246, protein: 13, carbs: 41, fat: 4,
-    also: ['chana dal', 'channa dal', 'bengal gram dal', 'split chickpeas'],
+    also: ['chana dal', 'channa dal', 'bengal gram dal', 'split chickpeas', 'chana daal'],
     names: {
       hi: ['चना दाल', 'चने की दाल'], bn: ['ছোলার ডাল'], gu: ['ચણાની દાળ', 'ચણા દાળ'], kn: ['ಕಡಲೆ ಬೇಳೆ', 'ಕಡಲೆಬೇಳೆ'], ml: ['കടലപ്പരിപ്പ്', 'കടല പരിപ്പ്'],
       mr: ['हरभरा डाळ', 'चणा डाळ', 'हरभऱ्याची डाळ'], or: ['ବୁଟ ଡାଲି'], pa: ['ਛੋਲਿਆਂ ਦੀ ਦਾਲ', 'ਚਨਾ ਦਾਲ'], ta: ['கடலைப்பருப்பு', 'கடலைப் பருப்பு'], te: ['శనగపప్పు', 'శనగ పప్పు'],
@@ -217,7 +217,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'urad-dal', name: 'Urad dal, cooked', portion: '1 bowl (150 g)', kcal: 158, protein: 11, carbs: 27, fat: 1,
-    also: ['urad dal', 'udad dal', 'black gram', 'maash dal', 'mah di dal'],
+    also: ['urad dal', 'udad dal', 'black gram', 'maash dal', 'mah di dal', 'urad daal'],
     names: {
       hi: ['उड़द दाल', 'उड़द की दाल'], bn: ['বিউলির ডাল', 'কলাইয়ের ডাল'], gu: ['અડદની દાળ', 'અડદ દાળ'], kn: ['ಉದ್ದಿನ ಬೇಳೆ', 'ಉದ್ದಿನಬೇಳೆ'], ml: ['ഉഴുന്ന് പരിപ്പ്', 'ഉഴുന്നുപരിപ്പ്'],
       mr: ['उडीद डाळ', 'उडदाची डाळ'], or: ['ବିରି ଡାଲି'], pa: ['ਮਾਂਹ ਦੀ ਦਾਲ'], ta: ['உளுத்தம் பருப்பு', 'உளுந்தம் பருப்பு'], te: ['మినపప్పు', 'మినప పప్పు'],
@@ -226,7 +226,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'dal-makhani', name: 'Dal makhani', portion: '1 bowl (150 g)', kcal: 179, protein: 8, carbs: 20, fat: 8,
-    also: ['makhani dal', 'black dal', 'kali dal'],
+    also: ['makhani dal', 'black dal', 'kali dal', 'daal makhani', 'dal makhni'],
     names: {
       hi: ['दाल मखनी', 'दाल मक्खनी', 'काली दाल'], bn: ['ডাল মাখানি'], gu: ['દાળ મખની'], kn: ['ದಾಲ್ ಮಖನಿ'], ml: ['ദാൽ മഖനി'],
       mr: ['दाल मखनी'], or: ['ଡାଲି ମଖନି'], pa: ['ਦਾਲ ਮੱਖਣੀ', 'ਕਾਲੀ ਦਾਲ'], ta: ['தால் மக்கானி'], te: ['దాల్ మఖనీ'],
@@ -262,7 +262,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'khichdi', name: 'Khichdi', portion: '1 bowl (200 g)', kcal: 214, protein: 6, carbs: 35, fat: 5,
-    also: ['khichri', 'khichadi', 'dal khichdi'],
+    also: ['khichri', 'khichadi', 'dal khichdi', 'kichdi', 'khichari'],
     names: {
       hi: ['खिचड़ी'], bn: ['খিচুড়ি'], gu: ['ખીચડી'], kn: ['ಖಿಚಡಿ'], ml: ['കിച്ചടി'],
       mr: ['खिचडी'], or: ['ଖେଚୁଡ଼ି', 'ଖେଚେଡ଼ି'], pa: ['ਖਿਚੜੀ'], ta: ['கிச்சடி'], te: ['కిచిడీ', 'కిచిడి'],
@@ -355,7 +355,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'aloo-gobi', name: 'Aloo gobi', portion: '1 bowl (150 g)', kcal: 138, protein: 2, carbs: 17, fat: 7,
-    also: ['alu gobi', 'gobi aloo', 'potato cauliflower', 'potato and cauliflower'],
+    also: ['alu gobi', 'gobi aloo', 'potato cauliflower', 'potato and cauliflower', 'aloo gobhi', 'alu gobhi'],
     names: {
       hi: ['आलू गोभी', 'आलू गोबी', 'गोभी आलू'], bn: ['আলু ফুলকপি', 'আলু গোবি'], gu: ['આલુ ગોબી', 'બટાકા ફુલાવર'], kn: ['ಆಲೂ ಗೋಬಿ'], ml: ['ആലു ഗോബി'],
       mr: ['आलू गोबी', 'बटाटा फ्लॉवर'], or: ['ଆଳୁ ଗୋବି', 'ଆଳୁ ଫୁଲକୋବି'], pa: ['ਆਲੂ ਗੋਭੀ'], ta: ['ஆலு கோபி'], te: ['ఆలూ గోబీ'],
@@ -391,7 +391,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'paneer', name: 'Paneer', portion: '50 g', kcal: 155, protein: 10, carbs: 1, fat: 12,
-    also: ['raw paneer', 'cottage cheese', 'chenna', 'chhena'],
+    also: ['raw paneer', 'cottage cheese', 'chenna', 'chhena', 'panner', 'panir'],
     names: {
       hi: ['पनीर'], bn: ['পনির'], gu: ['પનીર'], kn: ['ಪನೀರ್'], ml: ['പനീർ'],
       mr: ['पनीर'], or: ['ପନୀର', 'ପନିର'], pa: ['ਪਨੀਰ'], ta: ['பன்னீர்'], te: ['పనీర్'],
@@ -401,7 +401,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'palak-paneer', name: 'Palak paneer', portion: '1 bowl (150 g)', kcal: 152, protein: 8, carbs: 6, fat: 11,
-    also: ['saag paneer', 'spinach paneer', 'paneer palak'],
+    also: ['saag paneer', 'spinach paneer', 'paneer palak', 'palak panner'],
     names: {
       hi: ['पालक पनीर'], bn: ['পালং পনির', 'পালক পনির'], gu: ['પાલક પનીર'], kn: ['ಪಾಲಕ್ ಪನೀರ್'], ml: ['പാലക് പനീർ'],
       mr: ['पालक पनीर'], or: ['ପାଳଙ୍ଗ ପନୀର', 'ପାଳକ ପନୀର'], pa: ['ਪਾਲਕ ਪਨੀਰ'], ta: ['பாலக் பன்னீர்'], te: ['పాలక్ పనీర్'],
@@ -410,7 +410,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'paneer-masala', name: 'Paneer butter masala', portion: '1 bowl (150 g)', kcal: 319, protein: 14, carbs: 6, fat: 27,
-    also: ['paneer makhani', 'butter paneer', 'shahi paneer', 'paneer masala', 'paneer curry'],
+    also: ['paneer makhani', 'butter paneer', 'shahi paneer', 'paneer masala', 'paneer curry', 'panner butter masala', 'paneer makhni'],
     names: {
       hi: ['पनीर बटर मसाला', 'पनीर मखनी', 'शाही पनीर', 'पनीर मसाला'], bn: ['পনির বাটার মসলা'], gu: ['પનીર બટર મસાલા'], kn: ['ಪನೀರ್ ಬಟರ್ ಮಸಾಲಾ'], ml: ['പനീർ ബട്ടർ മസാല'],
       mr: ['पनीर बटर मसाला', 'शाही पनीर'], or: ['ପନୀର ବଟର ମସଲା'], pa: ['ਪਨੀਰ ਬਟਰ ਮਸਾਲਾ', 'ਸ਼ਾਹੀ ਪਨੀਰ'], ta: ['பன்னீர் பட்டர் மசாலா'], te: ['పనీర్ బటర్ మసాలా'],
@@ -522,7 +522,7 @@ export const FOODS: Food[] = [
   },
   {
     id: 'gulab-jamun', name: 'Gulab jamun', portion: '1 piece (40 g)', kcal: 133, protein: 3, carbs: 18, fat: 6,
-    also: ['gulab jaman', 'gulabjamun', 'gulab jamuns'],
+    also: ['gulab jaman', 'gulabjamun', 'gulab jamuns', 'gulab jamoon'],
     names: {
       hi: ['गुलाब जामुन'], bn: ['গুলাব জামুন', 'গোলাপ জাম'], gu: ['ગુલાબ જાંબુ'], kn: ['ಗುಲಾಬ್ ಜಾಮೂನ್', 'ಜಾಮೂನ್'], ml: ['ഗുലാബ് ജാമുൻ'],
       mr: ['गुलाबजाम', 'गुलाब जामुन'], or: ['ଗୁଲାବ ଜାମୁନ'], pa: ['ਗੁਲਾਬ ਜਾਮਣ', 'ਗੁਲਾਬ ਜਾਮੁਨ'], ta: ['குலாப் ஜாமூன்'], te: ['గులాబ్ జామున్', 'గులాబ్ జామ్'],
@@ -688,7 +688,8 @@ export const FOODS: Food[] = [
 ];
 
 const allNames = (f: Food) => [f.name, ...f.also, ...Object.values(f.names).flat()];
-const plain = (text: string) => text.normalize('NFC').toLowerCase();
+/** Hyphens count as spaces, and the invisible joiners some keyboards add are dropped: "gulab-jamun" is "gulab jamun". */
+const plain = (text: string) => text.normalize('NFC').toLowerCase().replace(/[\u200c\u200d]/g, '').replace(/-/g, ' ');
 
 /** Lookups over a list of foods: the one in this file, or the same list read from the database. */
 export function foodList(foods: Food[]) {
