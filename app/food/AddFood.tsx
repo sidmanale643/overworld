@@ -1,18 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { entryOf, MEALS, START_PICKS, START_SEARCH, totalOf, type Entry, type Meal } from './data';
 import { FoodRow } from './FoodRow';
-import { FOODS, searchFoods, type Food } from './foods';
+import { foodList, type Food } from './foods';
 import s from './AddFood.module.css';
 import ui from './ui.module.css';
 
 /** Longer lists stop at FEW, with a button for the rest. A list of FEW + 1 is shown whole. */
 const FEW = 3;
 
-export function AddFood({ meal, onMeal, onLog, addedTo, onUndo, onPick }: {
-  meal: Meal; onMeal: (meal: Meal) => void; onLog: (foods: Entry[]) => void;
+export function AddFood({ foods, meal, onMeal, onLog, addedTo, onUndo, onPick }: {
+  foods: Food[]; meal: Meal; onMeal: (meal: Meal) => void; onLog: (foods: Entry[]) => void;
   addedTo?: Meal; onUndo: () => void; onPick: () => void;
 }) {
   const [text, setText] = useState(START_SEARCH);
@@ -26,10 +26,11 @@ export function AddFood({ meal, onMeal, onLog, addedTo, onUndo, onPick }: {
   const open = plain !== null;
   useEffect(() => { if (open) plainBox.current?.focus(); }, [open]);
 
-  const found = searchFoods(text);
+  const list = useMemo(() => foodList(foods), [foods]);
+  const found = list.search(text);
   const shown = all || found.length <= FEW + 1 ? found : found.slice(0, FEW);
-  const picked = FOODS.filter((f) => picks[f.id]);
-  const elsewhere = FOODS.filter((f) => f.id in picks && !shown.includes(f));
+  const picked = foods.filter((f) => picks[f.id]);
+  const elsewhere = foods.filter((f) => f.id in picks && !shown.includes(f));
 
   const entries: Entry[] = picked.map((f) => entryOf(f, picks[f.id]));
   if (Number(plain)) entries.push({ name: 'Calories only', kcal: Number(plain), protein: 0, carbs: 0, fat: 0 });

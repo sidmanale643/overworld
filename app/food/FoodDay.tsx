@@ -5,13 +5,14 @@ import { useAccount } from '../account/session';
 import { dayOf, foodLogs, newLogId } from '../history/store';
 import { AddFood } from './AddFood';
 import { LOGGED, MEALS, START_MEAL, totalOf, type Entry, type Meal } from './data';
+import type { Food } from './foods';
 import { MealFoods } from './MealFoods';
 import { Plate } from './Plate';
 import { Water } from './Water';
 import s from './FoodDay.module.css';
 import ui from './ui.module.css';
 
-export function FoodDay() {
+export function FoodDay({ foods }: { foods: Food[] }) {
   const kept = foodLogs.use();
   const signedIn = !!useAccount();
   const [meal, setMeal] = useState<Meal>(START_MEAL);
@@ -71,7 +72,7 @@ export function FoodDay() {
       </div>
       <div className={s.right}>
         <div className={s.add}>
-          <AddFood meal={meal} onMeal={setMeal} onLog={log} addedTo={last?.meal} onUndo={undo} onPick={() => setLast(null)} />
+          <AddFood foods={foods} meal={meal} onMeal={setMeal} onLog={log} addedTo={last?.meal} onUndo={undo} onPick={() => setLast(null)} />
         </div>
         {logged[meal].length > 0 && (
           <div className={s.eaten}><MealFoods label={MEALS.find((m) => m.id === meal)!.label} eaten={logged[meal]} /></div>

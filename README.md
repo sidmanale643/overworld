@@ -22,6 +22,6 @@ The data lives in Supabase (project `overworld`, Mumbai). Put the project URL an
 - `supabase/migrations/` holds the schema: profiles, chats and messages, and logs of food, water, workouts and quests. Each row belongs to one signed-in person, and row level security keeps it private to them.
 - `lib/supabase/client.ts` gives client components a Supabase client, and `lib/supabase/server.ts` gives one to server components and route handlers.
 - To change the schema, add a migration with `npx supabase migration new <name>`. Apply it with `npm run db:push`, then run `npm run db:types` to regenerate `lib/supabase/database.types.ts`. Both commands need `SUPABASE_DB_PASSWORD` in `.env.local`.
-- The food list is written in `app/food/foods.ts`, and the coach reads the copy in the `foods` table. After changing it, run `node supabase/make-seed.mjs` and `npm run db:seed`. If the database can't be reached, the coach uses the list in the app.
+- The food list is written in `app/food/foods.ts`, and the food page and the coach read the copy in the `foods` table (`app/food/loadFoods.ts`). After changing it, run `node supabase/make-seed.mjs` and `npm run db:seed`. The app shows the change within about ten minutes. If the database can't be reached, both use the list in the app.
 
 Pages read and write the browser's storage. `app/account/` keeps that and the signed-in person's account the same, so the app also works offline and without an account. Saving starts by itself once somebody is signed in. Until then everything stays in the browser.
