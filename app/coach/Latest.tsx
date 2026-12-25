@@ -1,14 +1,22 @@
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
+import { workoutLogs, type WorkoutLog } from '../history/store';
 import { Icon } from './icons';
-import { PLAN } from './data';
-import s from './Plan.module.css';
+import s from './Latest.module.css';
 import ui from './ui.module.css';
 
-export function Plan({ onChange, onUse, onStatus }: { onChange: () => void; onUse: () => void; onStatus: (text: string) => void }) {
-  const [inUse, setInUse] = useState(false);
-  const [open, setOpen] = useState(false); // Phones only. On wide screens the plan is always open.
+const SHOWN = 3;
+const TITLE = 'Your latest workouts';
+
+const dateOf = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+function setsOf(w: WorkoutLog) {
+  const n = w.exercises.reduce((sum, e) => sum + e.sets.length, 0);
+  return `${n} ${n === 1 ? 'set' : 'sets'}`;
+}
+
+/** The board the coach leans on: the last workouts the person logged. */
+export function Latest() {
+  const workouts = workoutLogs.use();
+  const [open, setOpen] = useState(false); // Phones only. On wide screens the list is always open.
   const section = useRef<HTMLElement>(null);
   const bar = useRef<HTMLButtonElement>(null);
 
@@ -24,37 +32,24 @@ export function Plan({ onChange, onUse, onStatus }: { onChange: () => void; onUs
     };
   }, [open]);
 
-  function toggleUse() {
-    onStatus(inUse ? 'Plan no longer in use' : 'Plan in use');
-    if (!inUse) onUse();
-    setInUse(!inUse);
-  }
-  function change() {
-    setOpen(false);
-    onChange();
-  }
-
-  const names = [s.plan, open && s.open, inUse && s.inUse].filter(Boolean).join(' ');
   return (
-    <section ref={section} className={names} aria-label={PLAN.title}>
-      <h2 className={s.title}>{PLAN.title}</h2>
+    <section ref={section} className={open ? `${s.board} ${s.open}` : s.board} aria-label={TITLE}>
+      <h2 className={s.title}>{TITLE}</h2>
       <h2 className={s.barTitle}>
-        <button ref={bar} type="button" className={s.bar} aria-expanded={open} aria-controls="plan-days" onClick={() => setOpen(!open)}>
-          {inUse && <Icon name="tick" />}{PLAN.title}<span className={s.chevron}><Icon name="down" /></span>
+        <button ref={bar} type="button" className={s.bar} aria-expanded={open} aria-controls="latest-workouts" onClick={() => setOpen(!open)}>
+          {TITLE}<span className={s.chevron}><Icon name="down" /></span>
         </button>
       </h2>
-      <div id="plan-days" className={s.panel}>
-        <ul>
-          {PLAN.days.map((d) => (
-            <li key={d.day}><span className={ui.soft}>{d.day}</span><b>{d.name}</b><span className={ui.soft}>{d.sets} sets</span></li>
-          ))}
-        </ul>
-        <div className={s.row}>
-          <button type="button" className={`${ui.btn} ${ui.small} ${s.use}`} onClick={toggleUse}>
-            {inUse ? <><Icon name="tick" />Plan in use</> : 'Use this plan'}
-          </button>
-          <button type="button" className={`${ui.btn} ${ui.small}`} onClick={change}>Change it</button>
-        </div>
+      <div id="latest-workouts" className={s.panel}>
+        {/* Null until the browser has read them. */}
+        {workouts?.length === 0 && <p className={ui.soft}>No workouts logged yet.</p>}
+        {!!workouts?.length && (
+          <ul>
+            {workouts.slice(0, SHOWN).map((w) => (
+              <li key={w.id}><span className={ui.soft}>{dateOf(w.at)}</span><b>{w.title}</b><span className={ui.soft}>{setsOf(w)}</span></li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
