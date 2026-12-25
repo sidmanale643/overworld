@@ -1,0 +1,75 @@
+.title { font-size: 28px; line-height: 1.15; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.field.field { margin-top: 14px; gap: 12px; padding: 0 6px 0 16px; }
+.field:focus-within { outline: 3px solid var(--water); outline-offset: 3px; }
+.field svg, .step svg { flex: none; fill: none; stroke: var(--ink); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.field input { flex: 1; height: 100%; padding-top: 3px; border: 0; outline: 0; background: none; appearance: none; border-radius: 0; }
+.field input::-webkit-search-cancel-button { display: none; }
+.field input::placeholder, .plain input::placeholder { color: var(--soft); opacity: 1; }
+.clear { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; }
+
+.choose { position: relative; }
+.results { min-height: 222px; margin-top: 10px; }
+.food { min-height: 74px; display: grid; grid-template: 'name kcal step' auto 'portion kcal step' auto / 1fr auto auto; align-content: center; align-items: center; column-gap: 16px; border-bottom: 1.5px solid var(--line); line-height: 1.3; }
+.name { grid-area: name; font-size: 20px; line-height: 1.2; }
+.portion { grid-area: portion; color: var(--soft); }
+.kcal { grid-area: kcal; font-size: 20px; white-space: nowrap; }
+.step { grid-area: step; display: inline-flex; align-items: center; gap: 6px; }
+.step button { width: 44px; height: 44px; border: 2.5px solid var(--ink); border-radius: 12px; display: grid; place-items: center; }
+.step button:active { background: var(--ink); }
+.step button:active svg { stroke: #fff; }
+.step svg { width: 24px; height: 24px; }
+.step b { min-width: 34px; padding-top: 3px; text-align: center; font-size: 24px; }
+.none { padding: 22px 0; }
+.none b { font-size: 20px; overflow-wrap: anywhere; }
+.also { margin-top: 24px; font-size: 20px; line-height: 1.2; }
+
+/* A link-sized button with a full-sized touch area. */
+.link { display: inline-block; padding: 10px 0; margin: -10px 0; text-align: left; }
+.results > .link { margin: 6px 0 -10px; }
+
+.to { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 16px; }
+.log { margin-left: auto; }
+.log p { display: none; }
+.more { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.added { margin-left: auto; }
+.plain { margin-top: 20px; display: flex; align-items: center; gap: 12px; }
+.plain label { font-weight: 700; }
+.plain input { width: 104px; height: 48px; padding: 3px 14px 0; border-radius: 13px; }
+.plain .link { margin-left: 8px; }
+
+/* Two narrow columns: the log button takes its own line. */
+@media (min-width: 1024px) and (max-width: 1279px) { .log, .log button { width: 100%; } }
+
+@media (max-width: 767px) {
+  .food { min-height: 76px; grid-template: 'name name step' auto 'kcal portion step' auto / auto 1fr auto; column-gap: 8px; }
+  .name { font-size: 18px; }
+  .kcal { font-size: 16px; }
+  .portion { font-size: 16px; }
+  .step { gap: 2px; margin-left: 4px; }
+  .step b { min-width: 30px; font-size: 22px; }
+
+  .choose { display: flex; flex-direction: column; }
+  .to { display: contents; }
+  .choose .pick { margin-top: 18px; flex-wrap: nowrap; gap: 6px; }
+  .choose .pick button { flex: 1 1 auto; min-height: 46px; padding: 9px 4px 7px; font-size: 17px; }
+  .more { margin-top: 14px; flex-direction: column; align-items: flex-start; gap: 0; }
+  .more .link, .plain .link { margin: 0; }
+  .plain { margin-top: 6px; }
+
+  /* The log button is the last thing on the page. While food is picked it also stays in view, on top of the tab bar. */
+  .log { order: 1; margin: 18px -20px 0; padding: 10px 20px; background: #fff; }
+  .log button { width: 100%; height: 52px; font-size: 19px; }
+  .ready { position: sticky; z-index: 5; bottom: calc(68px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 2.5px solid var(--ink); }
+  .ready p { display: grid; line-height: 1.25; }
+  .ready p span { font-size: 16px; color: var(--soft); }
+  .ready button { width: auto; min-width: 200px; }
+
+  .added { position: fixed; z-index: 6; left: 20px; right: 20px; bottom: calc(78px + env(safe-area-inset-bottom)); min-height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 2px 18px 0; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; }
+}
+
+/* With a mouse, the clear button only shows once the field is in use, as in the design. */
+@media (min-width: 768px) and (hover: hover) {
+  .field:not(:hover, :focus-within) .clear { opacity: 0; }
+}

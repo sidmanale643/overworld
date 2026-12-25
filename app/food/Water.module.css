@@ -1,0 +1,23 @@
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.title { font-size: 28px; line-height: 1.15; }
+.row p { margin-top: 2px; font-size: 20px; white-space: nowrap; }
+.glasses { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin-top: 24px; }
+.glasses button { display: block; border-radius: 8px; }
+.glasses svg { width: 100%; height: auto; aspect-ratio: 57 / 120; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.glasses path { vector-effect: non-scaling-stroke; }
+.glasses .water { fill: var(--water); clip-path: inset(100% -2px -2px); transition: clip-path .3s ease-out; }
+.glasses [aria-pressed='true'] .water { clip-path: inset(-2px); }
+@media (hover: hover) { .glasses button:hover svg { stroke-width: 4; } }
+
+/* Two rows of five wider tumblers, so that each one is easy to hit. */
+@media (max-width: 1239px) {
+  .glasses { grid-template-columns: repeat(5, 52px); justify-content: space-between; gap: 12px 0; }
+  .glasses svg { height: 84px; aspect-ratio: auto; }
+}
+@media (max-width: 767px) {
+  .row p { font-size: 18px; }
+  .pour { height: 52px; padding: 3px 20px 0; }
+  .glasses { grid-template-columns: repeat(5, 54px); gap: 8px 0; margin-top: 14px; }
+  .glasses svg { height: 56px; }
+}
+@media (min-width: 560px) and (max-width: 767px) { .glasses { grid-template-columns: repeat(10, 46px); } }
