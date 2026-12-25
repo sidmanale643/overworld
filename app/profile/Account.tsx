@@ -1,13 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { EMAIL } from './data';
+import { signOut } from '../sign-in/actions';
 import s from './profile.module.css';
 import ui from './ui.module.css';
 
-export function Account() {
+/** `email` is who is signed in. */
+export function Account({ email }: { email: string }) {
   const [confirmed, setConfirmed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const note = useRef<HTMLParagraphElement>(null);
@@ -29,12 +29,14 @@ export function Account() {
       <h2 className={s.hidden}>Account</h2>
       <div className={s.account}>
         <div>
-          <b>{EMAIL}</b>
+          <b>{email}</b>
           <button type="button" className={`${ui.link} ${s.delete}`} aria-haspopup="dialog" onClick={open}>
             Delete my data
           </button>
         </div>
-        <Link href="/sign-in" className={`${ui.btn} ${ui.small}`}>Sign out</Link>
+        <form action={signOut}>
+          <button type="submit" className={`${ui.btn} ${ui.small}`}>Sign out</button>
+        </form>
       </div>
       <p ref={note} className={s.note} role="status">{confirmed ? 'This is a demo, so nothing was deleted.' : ''}</p>
 

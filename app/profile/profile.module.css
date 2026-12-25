@@ -44,7 +44,7 @@
 .gymButtons { flex: none; display: flex; gap: 8px; }
 .account { margin-top: 26px; padding-top: 18px; border-top: 1.5px solid var(--line); }
 .account b { display: block; overflow-wrap: anywhere; }
-.account a { flex: none; }
+.account form { flex: none; }
 .delete { line-height: 1.4; }
 .note { margin-top: 10px; font-weight: 600; }
 .note:empty { margin: 0; }

@@ -23,7 +23,8 @@ const detailsOf = (p: Saved): Details => ({
   name: p.name, goals: p.goals, experience: p.experience, injuries: p.injuries, weight: p.weight_unit, distance: p.distance_unit,
 });
 
-export function Profile() {
+/** `email` is who is signed in. */
+export function Profile({ email }: { email: string }) {
   const profile = useProfile();
   if (profile === 'failed') {
     return (
@@ -34,10 +35,10 @@ export function Profile() {
     );
   }
   // Without an account it is a made-up person's, and changes last until a reload.
-  return <Person key={profile?.id} loading={profile === undefined} start={profile ? detailsOf(profile) : DETAILS} />;
+  return <Person key={profile?.id} loading={profile === undefined} start={profile ? detailsOf(profile) : DETAILS} email={email} />;
 }
 
-function Person({ start, loading }: { start: Details; loading: boolean }) {
+function Person({ start, loading, email }: { start: Details; loading: boolean; email: string }) {
   const [saved, setSaved] = useState(start);
 
   async function save(next: Details) {
@@ -71,7 +72,7 @@ function Person({ start, loading }: { start: Details; loading: boolean }) {
           </div>
           <div className={s.side}>
             <GymMap />
-            <Account />
+            <Account email={email} />
           </div>
         </div>
       </main>
