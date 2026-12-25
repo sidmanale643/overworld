@@ -19,8 +19,9 @@ Then open http://localhost:3000. The coach is at `/coach`. It needs a Sarvam API
 
 The data lives in Supabase (project `overworld`, Mumbai). Put the project URL and publishable key in `.env.local`, as `.env.example` shows. You can find both in the dashboard under Project Settings > API Keys.
 
-- `supabase/migrations/` holds the schema: profiles, chats and messages, food logs and water logs. Each row belongs to one signed-in person, and row level security keeps it private to them.
+- `supabase/migrations/` holds the schema: profiles, chats and messages, and logs of food, water, workouts and quests. Each row belongs to one signed-in person, and row level security keeps it private to them.
 - `lib/supabase/client.ts` gives client components a Supabase client, and `lib/supabase/server.ts` gives one to server components and route handlers.
 - To change the schema, add a migration with `npx supabase migration new <name>`. Apply it with `npm run db:push`, then run `npm run db:types` to regenerate `lib/supabase/database.types.ts`. Both commands need `SUPABASE_DB_PASSWORD` in `.env.local`.
+- The food list is written in `app/food/foods.ts`, and the coach reads the copy in the `foods` table. After changing it, run `node supabase/make-seed.mjs` and `npm run db:seed`. If the database can't be reached, the coach uses the list in the app.
 
-The pages still keep their data in the browser until sign-in is added.
+Pages read and write the browser's storage. `app/account/` keeps that and the signed-in person's account the same, so the app also works offline and without an account. Saving starts by itself once somebody is signed in. Until then everything stays in the browser.
