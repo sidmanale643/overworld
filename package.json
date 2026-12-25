@@ -6,11 +6,15 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:push": "supabase/db.sh push",
+    "db:types": "supabase/db.sh types"
   },
   "dependencies": {
     "@langchain/core": "^1.5.7",
     "@langchain/openai": "^1.9.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "deepagents": "^1.18.0",
     "langchain": "^1.6.14",
     "next": "^16.5.3",
@@ -22,6 +26,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "supabase": "^3.8.0",
     "typescript": "^7.1.2"
   }
 }
