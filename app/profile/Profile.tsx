@@ -18,7 +18,7 @@ function initialOf(name: string) {
   return first ? first.segment.toUpperCase() : '';
 }
 
-export function Profile() {
+export function Profile({ email }: { email: string }) {
   const [saved, setSaved] = useState(DETAILS);
 
   const { level, xp, xpMax, houses } = LEVEL;
@@ -43,7 +43,7 @@ export function Profile() {
           </div>
           <div className={s.side}>
             <GymMap />
-            <Account />
+            <Account email={email} />
           </div>
         </div>
       </main>
