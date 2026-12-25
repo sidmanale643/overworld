@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { forgetChat, loadChats, loadOpen, newId, storeChat, storeOpen, type Chat } from './store';
+import { forgetChat, loadChats, loadOpen, newId, storeChat, storeOpen, watchChats, type Chat } from './store';
 import type { Message } from './data';
 
 /** All the chats, and the open one. `open` is null in a new chat, which is only kept once something is said. */
@@ -26,6 +26,10 @@ export function useChats() {
     put(kept);
     show(kept.find((c) => c.id === loadOpen())?.id ?? null);
     setLoaded(true);
+    return watchChats(() => {
+      put(loadChats());
+      if (latestOpen.current && !find(latestOpen.current)) show(null);
+    });
   }, []);
 
   const find = (id: number) => latest.current.find((c) => c.id === id);

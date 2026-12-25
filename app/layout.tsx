@@ -3,6 +3,7 @@ import {
   Anek_Latin, Anek_Devanagari, Anek_Bangla, Anek_Gujarati, Anek_Gurmukhi,
   Anek_Kannada, Anek_Malayalam, Anek_Odia, Anek_Tamil, Anek_Telugu,
 } from 'next/font/google';
+import { KeepSaved } from './account/KeepSaved';
 import './globals.css';
 
 const latin = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--f-latin' });
@@ -26,7 +27,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fonts}>
-      <body>{children}</body>
+      <body>{children}<KeepSaved /></body>
     </html>
   );
 }
