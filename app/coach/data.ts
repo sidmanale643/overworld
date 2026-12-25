@@ -57,7 +57,7 @@ export type MealItem = {
   /** Counted in this, such as bowls. Without it the amount shows as "× 2". */
   unit?: { one: string; many: string };
 };
-export type Meal = { name: string; items: MealItem[]; /** They pressed the card's button. */ logged?: boolean };
+export type Meal = { name: string; items: MealItem[]; /** They pressed the card's button. */ logged?: boolean; /** Its entry in the history. */ logId?: number };
 
 export type Message = { id: number; from: 'me' | 'coach'; lang: LangId; text: string; meal?: Meal; /** An error, not something the coach said. */ failed?: true };
 

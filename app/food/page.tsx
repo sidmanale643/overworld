@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { History } from '../history/History';
 import { FoodDay } from './FoodDay';
 import { Nav } from './Nav';
 
@@ -9,6 +10,7 @@ export default function FoodPage() {
     <>
       <Nav active="food" />
       <FoodDay />
+      <History kind="food" />
     </>
   );
 }

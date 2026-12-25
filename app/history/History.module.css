@@ -1,0 +1,43 @@
+.past { width: 100%; max-width: 1440px; margin: 0 auto; padding: 44px 48px; }
+.past > h2 { font-size: 40px; }
+.line { margin-top: 10px; font-size: 20px; }
+.month { margin-top: 36px; }
+.month h3 { margin-bottom: 10px; font-size: 25px; line-height: 1.15; }
+
+.day { border-bottom: 1.5px solid var(--line); }
+.day summary { display: grid; grid-template-columns: 24px minmax(0, 230px) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0 5px; list-style: none; cursor: pointer; }
+.day summary::-webkit-details-marker { display: none; }
+.day summary svg { width: 24px; height: 24px; margin-top: -3px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.day[open] summary svg { transform: rotate(90deg); }
+.day h4 { font-size: 20px; font-weight: 700; font-stretch: 100%; line-height: 1.25; letter-spacing: 0; }
+.note { color: var(--soft); }
+.day summary b { font-size: 20px; white-space: nowrap; }
+
+.body { display: grid; gap: 20px; padding: 6px 0 24px 36px; }
+.part h5 { display: flex; justify-content: space-between; gap: 16px; font-size: 18px; font-weight: 700; }
+.about { color: var(--soft); }
+.part li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0 2px; }
+.part li > :last-child { flex: none; white-space: nowrap; }
+.part small { display: block; font-size: 16px; color: var(--soft); }
+.part .lift > :last-child { flex: 0 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 18px; }
+.quest { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.quest i { flex: none; width: 22px; height: 22px; margin-top: -3px; border: 2.5px solid var(--ink); border-radius: 6px; }
+
+.older { margin-top: 28px; }
+.where { margin-top: 28px; font-size: 16px; color: var(--soft); }
+
+@media (max-width: 1023px) { .past { padding: 36px 32px 40px; } }
+@media (max-width: 767px) {
+  /* The page above leaves room for the tab bar, which is only needed at the very end. In front, because the page is white. */
+  .past { position: relative; z-index: 1; margin-top: -56px; padding: 28px 20px calc(96px + env(safe-area-inset-bottom)); }
+  .past > h2 { font-size: 32px; }
+  .line { font-size: 18px; }
+  .month { margin-top: 28px; }
+  .month h3 { font-size: 22px; }
+  .day summary { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 10px; padding: 10px 0 8px; }
+  .day h4, .day summary b { font-size: 18px; }
+  .note { grid-area: 2 / 2 / auto / -1; font-size: 16px; }
+  .body { padding-left: 34px; }
+  .part .lift { display: block; }
+  .part .lift > :last-child { justify-content: flex-start; color: var(--soft); }
+}

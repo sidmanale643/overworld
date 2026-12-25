@@ -1,6 +1,7 @@
 .day { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 648px); justify-content: space-between; align-items: start; column-gap: 48px; }
 .head h1 { font-size: 64px; }
 .head p { margin-top: 11px; font-size: 20px; }
+.past { display: inline-block; padding: 10px 0; margin-bottom: -10px; }
 .plate { margin-top: 28px; }
 .right { padding-top: 6px; }
 .eaten, .water { margin-top: 41px; }
