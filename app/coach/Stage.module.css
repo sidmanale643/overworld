@@ -12,7 +12,7 @@
   .line { font-size: 23px; }
   .figure { --w: 236px; }
 }
-/* Phone: the coach on the left, talking to the right, with the plan's bar as the board. */
+/* Phone: the coach on the left, talking to the right, with the bar below as the board. */
 @media (max-width: 767px) {
   .stage { order: 1; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 14px; }
   .bubble { flex: 1; align-self: center; padding: 11px 16px 12px; border-radius: 20px; }
