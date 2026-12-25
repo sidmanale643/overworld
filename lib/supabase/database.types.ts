@@ -192,6 +192,7 @@ export type Database = {
           level: number;
           name: string;
           places: string[];
+          time_zone: string | null;
           times: string[];
           updated_at: string;
           weight_kg: number | null;
@@ -216,6 +217,7 @@ export type Database = {
           level?: number;
           name?: string;
           places?: string[];
+          time_zone?: string | null;
           times?: string[];
           updated_at?: string;
           weight_kg?: number | null;
@@ -239,6 +241,7 @@ export type Database = {
           level?: number;
           name?: string;
           places?: string[];
+          time_zone?: string | null;
           times?: string[];
           updated_at?: string;
           weight_kg?: number | null;
@@ -333,6 +336,7 @@ export type Database = {
           exercises: NonNullable<Json>;
           finished_at: string;
           id: number;
+          plan: string | null;
           seconds: number;
           title: string;
           user_id: string;
@@ -342,6 +346,7 @@ export type Database = {
           exercises: NonNullable<Json>;
           finished_at: string;
           id: number;
+          plan?: string | null;
           seconds: number;
           title: string;
           user_id?: string;
@@ -350,6 +355,7 @@ export type Database = {
           exercises?: NonNullable<Json>;
           finished_at?: string;
           id?: number;
+          plan?: string | null;
           seconds?: number;
           title?: string;
           user_id?: string;
