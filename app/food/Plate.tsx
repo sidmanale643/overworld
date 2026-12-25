@@ -1,5 +1,4 @@
-import { MEALS, type Meal } from './data';
-import type { Nutrition } from './foods';
+import { MEALS, totalOf, type Entry, type Meal } from './data';
 import s from './Plate.module.css';
 
 // Grains of a filled bowl, from its centre, in a bowl of radius 96. Every third one is yellow.
@@ -9,14 +8,14 @@ const GRAINS: [x: number, y: number, turn: number][] = [
 ];
 
 export function Plate({ logged, meal, onMeal, late }: {
-  logged: Record<Meal, Nutrition | null>; meal: Meal; onMeal: (meal: Meal) => void;
+  logged: Record<Meal, Entry[]>; meal: Meal; onMeal: (meal: Meal) => void;
   /** Wait for the page to scroll back to the plate before filling the bowl. */
   late: boolean;
 }) {
   return (
     <div className={late ? `${s.thali} ${s.late}` : s.thali} role="group" aria-label="Meals on your plate">
       {MEALS.map((m) => {
-        const eaten = logged[m.id];
+        const eaten = logged[m.id].length ? totalOf(logged[m.id]) : null;
         return (
           <button
             key={m.id} type="button" onClick={() => onMeal(m.id)} aria-pressed={m.id === meal}

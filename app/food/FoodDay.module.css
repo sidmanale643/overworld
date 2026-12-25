@@ -3,7 +3,7 @@
 .head p { margin-top: 11px; font-size: 20px; }
 .plate { margin-top: 28px; }
 .right { padding-top: 6px; }
-.water { margin-top: 41px; }
+.eaten, .water { margin-top: 41px; }
 
 @media (max-width: 1239px) {
   .day { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -13,18 +13,20 @@
 /* One page column. The two halves dissolve, so that water can sit by the plate. */
 @media (max-width: 1023px) {
   .left, .right { display: contents; }
-  .day { grid-template: 'head head' 'plate water' 'add add' / minmax(0, 1fr) minmax(290px, .75fr); column-gap: 36px; reading-flow: grid-order; }
+  .day { grid-template: 'head head' 'plate water' 'eaten eaten' 'add add' / minmax(0, 1fr) minmax(290px, .75fr); column-gap: 36px; reading-flow: grid-order; }
   .head { grid-area: head; }
   .plate { grid-area: plate; width: 100%; max-width: 480px; margin-top: 24px; }
   .water { grid-area: water; align-self: center; margin-top: 24px; }
+  .eaten { grid-area: eaten; margin-top: 32px; }
   .add { grid-area: add; margin-top: 44px; }
 }
 
 @media (max-width: 767px) {
-  .day { grid-template: 'head' 'plate' 'water' 'add' / minmax(0, 1fr); padding-top: 12px; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .day { grid-template: 'head' 'plate' 'eaten' 'water' 'add' / minmax(0, 1fr); padding-top: 12px; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .head h1 { font-size: clamp(40px, 11.6vw, 54px); }
   .head p { margin-top: 6px; font-size: 17px; line-height: 1.35; text-wrap: balance; }
   .plate { width: 100%; max-width: 460px; margin: 14px auto 0; }
   .water { align-self: start; margin-top: 24px; }
+  .eaten { margin-top: 20px; }
   .add { margin-top: 32px; }
 }

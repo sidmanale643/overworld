@@ -20,7 +20,7 @@
 .step button:active { background: var(--ink); }
 .step button:active svg { stroke: #fff; }
 .step svg { width: 24px; height: 24px; }
-.step b { min-width: 34px; padding-top: 3px; text-align: center; font-size: 24px; }
+.step input { width: 66px; height: 44px; padding: 3px 2px 0; border: 2.5px solid var(--line); border-radius: 12px; background: #fff; text-align: center; font-size: 22px; font-weight: 700; }
 .none { padding: 22px 0; }
 .none b { font-size: 20px; overflow-wrap: anywhere; }
 .also { margin-top: 24px; font-size: 20px; line-height: 1.2; }
@@ -48,7 +48,7 @@
   .kcal { font-size: 16px; }
   .portion { font-size: 16px; }
   .step { gap: 2px; margin-left: 4px; }
-  .step b { min-width: 30px; font-size: 22px; }
+  .step input { width: 56px; font-size: 19px; }
 
   .choose { display: flex; flex-direction: column; }
   .to { display: contents; }

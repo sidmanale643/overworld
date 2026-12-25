@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { MEALS, START_PICKS, START_SEARCH, type Meal } from './data';
+import { entryOf, MEALS, START_PICKS, START_SEARCH, totalOf, type Entry, type Meal } from './data';
 import { FoodRow } from './FoodRow';
-import { FOODS, searchFoods, type Food, type Nutrition } from './foods';
+import { FOODS, searchFoods, type Food } from './foods';
 import s from './AddFood.module.css';
 import ui from './ui.module.css';
 
@@ -12,7 +12,7 @@ import ui from './ui.module.css';
 const FEW = 3;
 
 export function AddFood({ meal, onMeal, onLog, addedTo, onUndo, onPick }: {
-  meal: Meal; onMeal: (meal: Meal) => void; onLog: (food: Nutrition) => void;
+  meal: Meal; onMeal: (meal: Meal) => void; onLog: (foods: Entry[]) => void;
   addedTo?: Meal; onUndo: () => void; onPick: () => void;
 }) {
   const [text, setText] = useState(START_SEARCH);
@@ -29,24 +29,26 @@ export function AddFood({ meal, onMeal, onLog, addedTo, onUndo, onPick }: {
   const found = searchFoods(text);
   const shown = all || found.length <= FEW + 1 ? found : found.slice(0, FEW);
   const picked = FOODS.filter((f) => picks[f.id]);
-  const elsewhere = picked.filter((f) => !shown.includes(f));
+  const elsewhere = FOODS.filter((f) => f.id in picks && !shown.includes(f));
 
-  const sum = (key: keyof Nutrition) => picked.reduce((n, f) => n + f[key] * picks[f.id], 0);
-  const total = sum('kcal') + Number(plain ?? 0);
+  const entries: Entry[] = picked.map((f) => entryOf(f, picks[f.id]));
+  if (Number(plain)) entries.push({ name: 'Calories only', kcal: Number(plain), protein: 0, carbs: 0, fat: 0 });
+  const total = totalOf(entries).kcal;
 
   const type = (value: string) => { setText(value); setAll(false); };
-  const count = (id: string, n: number) => { setPicks({ ...picks, [id]: n }); onPick(); };
+  const count = (id: string, n: number) => { setPicks((now) => ({ ...now, [id]: n })); onPick(); };
+  const remove = (id: string) => { setPicks(({ [id]: _, ...rest }) => rest); onPick(); };
 
   function log(e: FormEvent) {
     e.preventDefault();
     if (!total) return;
-    onLog({ kcal: total, protein: sum('protein'), carbs: sum('carbs'), fat: sum('fat') });
+    onLog(entries);
     setPicks({});
     setPlain(null);
     type('');
   }
 
-  const row = (f: Food) => <FoodRow key={f.id} food={f} count={picks[f.id] ?? 0} onCount={(n) => count(f.id, n)} />;
+  const row = (f: Food) => <FoodRow key={f.id} food={f} count={picks[f.id]} onCount={(n) => count(f.id, n)} onRemove={() => remove(f.id)} />;
 
   return (
     <section aria-labelledby="add-food">
