@@ -1,7 +1,9 @@
 import { createDeepAgent, registerHarnessProfile } from 'deepagents';
 import { SystemMessage, ToolMessage, createMiddleware } from 'langchain';
+import { after } from 'next/server';
 import { language, type LangId, type Meal } from '../data';
 import { backupModel, chatModel, sarvamMessages } from './model';
+import { Sandbox } from './sandbox';
 import { PROPOSE_MEAL, TOOLS, contextSchema } from './tools';
 
 /* The coach's agent, built on LangChain's Deep Agents. https://docs.langchain.com/oss/javascript/deepagents/overview */
@@ -31,7 +33,7 @@ Safety
 - If they ask about something else, say in one line what you can help with.`;
 
 /* Deep Agents adds file tools and a helper agent to every agent. A chat coach has no use for them, and each one makes every
-   request longer. Profiles are looked up by provider, and ChatOpenAI counts as "openai" whatever address it calls.
+   request longer. Commands go to the coach's own bash tool instead of "execute". Profiles are looked up by provider, and ChatOpenAI counts as "openai" whatever address it calls.
    To give the coach helper agents later, take "task" out and pass `subagents` below. */
 registerHarnessProfile('openai', {
   excludedTools: ['ls', 'read_file', 'write_file', 'edit_file', 'delete', 'glob', 'grep', 'execute', 'task'],
@@ -66,12 +68,14 @@ export type Reply = { text: string; meal?: Meal };
 /** Answers the last turn. Nothing is remembered between calls, so the whole chat comes in each time. */
 export async function askCoach(turns: Turn[], lang: LangId, signal: AbortSignal): Promise<Reply> {
   coach ??= build();
+  const sandbox = new Sandbox(signal);
+  after(() => sandbox.close());
 
   // A chat for the model starts with the person, but a long one arrives cut off at any point.
   const chat = turns.slice(turns.findIndex((t) => t.from === 'me'));
   const { messages } = await coach.invoke(
     { messages: chat.map((t) => ({ role: t.from === 'me' ? 'user' : 'assistant', content: t.text })) },
-    { context: { lang }, signal, recursionLimit: 40 },
+    { context: { lang, sandbox }, signal, recursionLimit: 40 },
   );
   const text = messages.at(-1)?.text.trim();
   if (!text) throw new Error('The model gave an empty reply');
