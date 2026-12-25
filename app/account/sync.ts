@@ -1,4 +1,6 @@
 import { KINDS, loadOwner, note, noted, sent, storeOwner, whenNoted } from './outbox';
+import { ownTimeZone } from '../../lib/training/weeks';
+import { saveProfile } from './profile';
 import { currentAccount, lookAgain, supabase, watchAccount, type Account } from './session';
 import { TABLES } from './tables';
 
@@ -56,6 +58,22 @@ function clear() {
   KINDS.forEach((kind) => TABLES[kind].clear());
 }
 
+/** Tells the account which time zone the person is in, so the server knows when their day starts. Again only when they
+    move, or sign in as someone else. */
+const ZONE_KEY = 'overworld.timeZone';
+function saveTimeZone(user: string) {
+  const zone = ownTimeZone();
+  const said = `${user} ${zone}`;
+  try {
+    if (localStorage.getItem(ZONE_KEY) === said) return;
+  } catch {
+    return;
+  }
+  saveProfile({ time_zone: zone }).then((saved) => {
+    if (saved) try { localStorage.setItem(ZONE_KEY, said); } catch {}
+  });
+}
+
 function changed(account: Account) {
   const owner = loadOwner();
   if (!account) {
@@ -70,6 +88,7 @@ function changed(account: Account) {
     KINDS.forEach((kind) => TABLES[kind].ids().forEach((id) => note(kind, id)));
   }
   both();
+  saveTimeZone(account.id);
 }
 
 /** Starts it all. Returns how to stop. */

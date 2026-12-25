@@ -4,6 +4,7 @@ import { loadChats, MOST, replaceChats, type Chat } from '../coach/store';
 import { readLanguage, replaceLanguage } from '../coach/useLanguage';
 import { dayOf, foodLogs, questLogs, waterLogs, workoutLogs, type FoodItem, type MealId, type QuestId, type WorkoutLog } from '../history/store';
 import type { Database, Json } from '../../lib/supabase/database.types';
+import { readExercises } from '../../lib/training/logs';
 import type { Kind } from './outbox';
 
 type Db = SupabaseClient<Database>;
@@ -131,11 +132,13 @@ const food = shelfTable(foodLogs, {
 
 const workout = shelfTable(workoutLogs, {
   save: (db, user, log) => ok(db.from('workout_logs').upsert({
-    user_id: user, id: log.id, title: log.title, seconds: Math.round(log.seconds), exercises: log.exercises, finished_at: iso(log.at),
+    user_id: user, id: log.id, title: log.title, plan: log.plan ?? null, seconds: Math.round(log.seconds), exercises: log.exercises, finished_at: iso(log.at),
   })),
   remove: (db, user, id) => ok(db.from('workout_logs').delete().eq('user_id', user).eq('id', id)),
   list: async (db, user) => (await every((from, to) => db.from('workout_logs').select().eq('user_id', user).order('id').range(from, to)))
-    .map((r) => ({ id: r.id, at: Date.parse(r.finished_at), title: r.title, seconds: r.seconds, exercises: r.exercises as WorkoutLog['exercises'] })),
+    .map((r): WorkoutLog => ({
+      id: r.id, at: Date.parse(r.finished_at), title: r.title, ...(r.plan ? { plan: r.plan } : {}), seconds: r.seconds, exercises: readExercises(r.exercises),
+    })),
 });
 
 const quest = shelfTable(questLogs, {

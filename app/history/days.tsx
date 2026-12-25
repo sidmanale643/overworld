@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { volumeKg } from '../../lib/training/logs';
+import type { LoggedSet } from '../../lib/training/types';
 import { dayOf, type FoodLog, type MealId, type QuestLog, type WorkoutLog } from './store';
 import s from './History.module.css';
 
@@ -52,7 +54,14 @@ export function foodDays(logs: FoodLog[]): DayRow[] {
   });
 }
 
-const lifted = (w: WorkoutLog) => total(w.exercises, (e) => total(e.sets, (x) => x.kg * x.reps));
+const lifted = (w: WorkoutLog) => volumeKg(w.exercises);
+/** "80 kg × 5", "20 reps", "1 minute" or "2 km in 8 minutes". */
+function setText(x: LoggedSet) {
+  const length = x.seconds === undefined ? '' : x.seconds < 60 ? `${x.seconds} s` : count(Math.round(x.seconds / 60), 'minute');
+  if (x.meters !== undefined) return `${number(x.meters / 1000)} km${length && ` in ${length}`}`;
+  if (x.reps === undefined) return length;
+  return x.kg ? `${number(x.kg)} kg × ${x.reps}` : count(x.reps, 'rep');
+}
 const minutes = (w: WorkoutLog) => (w.seconds < 60 ? 'under a minute' : count(Math.round(w.seconds / 60), 'minute'));
 
 export function workoutDays(logs: WorkoutLog[]): DayRow[] {
@@ -68,7 +77,7 @@ export function workoutDays(logs: WorkoutLog[]): DayRow[] {
           {w.exercises.map((e) => (
             <li key={e.name} className={s.lift}>
               <span>{e.name}</span>
-              <span>{e.sets.map((x, i) => <span key={i}>{number(x.kg)} kg × {x.reps}</span>)}</span>
+              <span>{e.sets.map((x, i) => <span key={i}>{setText(x)}</span>)}</span>
             </li>
           ))}
         </ul>
