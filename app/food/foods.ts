@@ -1,6 +1,6 @@
 /**
  * The food list. The food page reads it here. The coach reads the copy in Supabase, which is filled from this file:
- * after a change, run `node supabase/make-seed.mjs` and load supabase/seed.sql, so a food has the same numbers in both.
+ * after a change, run `node supabase/make-seed.mjs` and `npm run db:seed`, so a food has the same numbers in both.
  *
  * Source: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central. https://fdc.nal.usda.gov
  * Survey (FNDDS) foods, October 2024, and SR Legacy, April 2018.

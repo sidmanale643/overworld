@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "supabase/db.sh push",
+    "db:seed": "supabase/db.sh seed",
     "db:types": "supabase/db.sh types"
   },
   "dependencies": {
