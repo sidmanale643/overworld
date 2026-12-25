@@ -23,8 +23,6 @@ export const DISTANCE = ['km', 'miles'];
 
 export const LEVEL = { level: 4, xp: 375, xpMax: 500, houses: 20 };
 
-export const EMAIL = 'asha@example.com';
-
 export const GYM = { name: 'Demo gym', note: 'Workouts here earn 100 XP' };
 
 /** Where the tip of the pin sits, in pixels from the centre of the map. */

@@ -23,4 +23,10 @@ The data lives in Supabase (project `overworld`, Mumbai). Put the project URL an
 - `lib/supabase/client.ts` gives client components a Supabase client, and `lib/supabase/server.ts` gives one to server components and route handlers.
 - To change the schema, add a migration with `npx supabase migration new <name>`. Apply it with `npm run db:push`, then run `npm run db:types` to regenerate `lib/supabase/database.types.ts`. Both commands need `SUPABASE_DB_PASSWORD` in `.env.local`.
 
-The pages still keep their data in the browser until sign-in is added.
+## Sign-in
+
+People sign in with an email and a password at `/sign-in`, which also has the form to make an account. `proxy.ts` keeps the session fresh. It sends signed-out visitors from any page except `/` and `/sign-in` to the sign-in page, and turns them away from the API with a 401.
+
+Email confirmation is off in the Supabase project, because Supabase's built-in mailer only sends to the project team. To turn it on, set up custom SMTP in Supabase first (Authentication > Emails). The sign-up form already tells people to check their email when no session comes back.
+
+The pages still keep their data in the browser. Moving it into the database comes next.
