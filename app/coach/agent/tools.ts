@@ -1,19 +1,16 @@
 import { tool, type ToolRuntime } from 'langchain';
 import { z } from 'zod';
 import type { Food } from '../../food/foods';
-import { GLASS_LITRES, GLASSES, LOGGED, START_GLASSES, totalOf } from '../../food/data';
 import { loadFoods } from '../../food/loadFoods';
-import { DETAILS } from '../../profile/data';
-import { LIFTS } from '../../progress/data';
-import { WORKOUTS } from '../../workout/data';
-import { LANG_IDS, PLAN, type LangId, type Meal, type MealItem } from '../data';
+import { LANG_IDS, type LangId, type Meal, type MealItem } from '../data';
+import { Person } from './person';
 import { Sandbox } from './sandbox';
 
-/* What the coach can look up and do. The food list comes from Supabase. The rest is still the pages' made-up data:
-   when that is in the database too, only the insides of these tools need to change. */
+/* What the coach can look up and do. The food list and everything about the person come from Supabase. */
 
-/** What the agent is told about each message besides the chat, and the machine its commands run on. */
-export const contextSchema = z.object({ lang: z.enum(LANG_IDS), sandbox: z.instanceof(Sandbox) });
+/** What the agent is told about each message besides the chat: who is asking, and the machine its commands run on. */
+export const contextSchema = z.object({ lang: z.enum(LANG_IDS), person: z.instanceof(Person), sandbox: z.instanceof(Sandbox) });
+type Runtime = ToolRuntime<unknown, typeof contextSchema>;
 
 const facts = (f: Food, lang: LangId) => ({
   id: f.id, name: f.name, ...(lang !== 'en' && { also_written: f.names[lang] }), portion: f.portion, kcal: f.kcal, protein_g: f.protein, carbs_g: f.carbs, fat_g: f.fat,
@@ -21,7 +18,7 @@ const facts = (f: Food, lang: LangId) => ({
 });
 
 const findFoods = tool(
-  async ({ names }, runtime: ToolRuntime<unknown, typeof contextSchema>) => {
+  async ({ names }, runtime: Runtime) => {
     const list = await loadFoods();
     return JSON.stringify(names.map((name) => {
       const hits = list.search(name);
@@ -81,58 +78,70 @@ const proposeMeal = tool(
   },
 );
 
+/** Reads something about the person. If the database can't be reached the coach says so, and never fills in for it. */
+async function look(what: string, runtime: Runtime, read: () => Promise<unknown>) {
+  try {
+    return JSON.stringify(await read());
+  } catch (error) {
+    if (runtime.signal?.aborted) throw error;
+    console.warn(`Coach: could not read the ${what}.`, error instanceof Error ? error.message : error);
+    return `The ${what} could not be read right now. Tell them so, and do not guess any of it.`;
+  }
+}
+
 const getProfile = tool(
-  () => JSON.stringify({ name: DETAILS.name, goals: DETAILS.goals, experience: DETAILS.experience, injuries: DETAILS.injuries }),
+  (_, runtime: Runtime) => look('profile', runtime, () => runtime.context.person.profile()),
   {
     name: 'get_profile',
-    description: 'The person\'s name, goals, experience and injuries. Use it before you suggest exercises or a plan.',
+    description: 'The person\'s name, goals, experience, injuries and the weight unit they use. Use it before you suggest exercises or a plan.',
     schema: z.object({}),
   },
 );
 
+/** Enough for a chat. Bash gets all of them. */
+const RECENT_WORKOUTS = 6;
+
 const getTraining = tool(
-  () => JSON.stringify({
-    plan: PLAN.days,
-    workouts: WORKOUTS.map((w) => ({
-      name: w.name, minutes: w.minutes,
-      exercises: w.exercises.map((e) => ({ name: e.name, sets: e.sets, target_reps: e.reps, last_kg: e.kg, last_reps: e.last })),
-    })),
-    best_sets_fastest_gain_first: LIFTS.map((l) => {
-      const gain = l.recent[l.recent.length - 1] - l.recent[0];
-      return { name: l.name, reps: l.reps, kg: l.recent, gain_kg: gain, gain_percent: Math.round((100 * gain) / l.recent[0]) };
-    }).sort((a, b) => b.gain_percent - a.gain_percent),
+  (_, runtime: Runtime) => look('training', runtime, async () => {
+    const { workouts, progress, ...rest } = await runtime.context.person.training();
+    return {
+      ...rest,
+      workouts_in_that_time: workouts.length,
+      latest_workouts: workouts.length ? workouts.slice(0, RECENT_WORKOUTS) : 'None logged',
+      lifts_fastest_gain_first: progress.length ? progress : 'No lift was logged in two workouts yet, so there is no progress to compare',
+      weekly_plan: 'The app does not save one yet',
+    };
   }),
   {
     name: 'get_training',
-    description: 'The person\'s weekly plan, the exercises in each workout with last time\'s weights and reps, and how their best sets have moved, oldest weight first. Compare lifts by gain_percent.',
+    description: 'Today\'s date, the workouts the person logged lately with every set, newest first, and how the best set of each lift has moved. Weights are in kg. Compare lifts by gain_percent, which counts both weight and reps. There is no saved weekly plan: if they ask what to train, suggest something from what they did last and their profile, and say it is a suggestion.',
     schema: z.object({}),
   },
 );
 
 const getFoodToday = tool(
-  () => JSON.stringify({
-    meals: Object.fromEntries(Object.entries(LOGGED).map(([meal, eaten]) => [meal, eaten.length ? { ...totalOf(eaten), foods: eaten } : 'Not logged'])),
-    water_litres: START_GLASSES * GLASS_LITRES,
-    water_goal_litres: GLASSES * GLASS_LITRES,
-  }),
+  (_, runtime: Runtime) => look('food log', runtime, () => runtime.context.person.foodToday()),
   {
     name: 'get_food_today',
-    description: 'The meals logged today and the foods in each, with kcal and grams of protein, carbs and fat, and the water drunk so far.',
+    description: 'The meals logged today and the foods in each, with kcal and grams of protein, carbs and fat, the day\'s total, and the water drunk so far.',
     schema: z.object({}),
   },
 );
 
 /** What bash can read. The profile stays out: no sum needs it, and these files go to Daytona. */
-const files = async () => ({
-  'foods.json': JSON.stringify((await loadFoods()).foods.map((f) => facts(f, 'en'))),
-  'training.json': await getTraining.invoke({}),
-  'today.json': await getFoodToday.invoke({}),
-});
+async function files(person: Person) {
+  const [foods, training, today] = await Promise.all([loadFoods(), person.training(), person.foodToday()]);
+  return {
+    'foods.json': JSON.stringify(foods.foods.map((f) => facts(f, 'en'))),
+    'training.json': JSON.stringify(training),
+    'today.json': JSON.stringify(today),
+  };
+}
 
 const bash = tool(
-  async ({ command }, runtime: ToolRuntime<unknown, typeof contextSchema>) => {
+  async ({ command }, runtime: Runtime) => {
     try {
-      return await runtime.context.sandbox.run(command, files);
+      return await runtime.context.sandbox.run(command, () => files(runtime.context.person));
     } catch (error) {
       if (runtime.signal?.aborted) throw error;
       console.warn('Coach: bash failed.', error instanceof Error ? error.message : error);
@@ -144,8 +153,8 @@ const bash = tool(
     description: `Run a bash command on a small Linux machine with python3 and no internet. Use it for sums, comparisons and rankings the other tools do not already answer, such as the foods with the most protein per kcal. Do not use it for what another tool gives directly. The person does not see commands or files, so do not mention them.
 The current folder has:
 - foods.json: every food in the list, as [{id, name, portion, kcal, protein_g, carbs_g, fat_g, estimate?}]. Numbers are for one portion.
-- training.json: what get_training gives, as {plan, workouts: [{name, minutes, exercises}], best_sets_fastest_gain_first}
-- today.json: what get_food_today gives, as {meals, water_litres, water_goal_litres}`,
+- training.json: every workout of the last 12 weeks, newest first, as {today, looked_back_days, workouts: [{date, title, minutes, lifted_kg, exercises: [{name, sets: [{kg?, reps?, seconds?, meters?, type?}]}]}], progress}
+- today.json: what get_food_today gives, as {date, meals, day_so_far?, water_litres, water_goal_litres}`,
     schema: z.object({ command: z.string().trim().min(1).max(8000).describe('For example: python3 -c "import json; print(len(json.load(open(\'foods.json\'))))"') }),
   },
 );

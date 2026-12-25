@@ -1,4 +1,4 @@
-/* Wide: the coach and the plan on the left, the chat on the right. */
+/* Wide: the coach and the latest workouts on the left, the chat on the right. */
 .page { --kb: 0px; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 64px; align-items: start; }
 .side { padding: 20px 0 32px; }
 .chat { height: calc(100dvh - 80px); min-height: 560px; padding: 20px 0 32px; display: flex; flex-direction: column; }
@@ -12,7 +12,7 @@
 @media (max-width: 1239px) { .page { grid-template-columns: 340px minmax(0, 1fr); column-gap: 44px; } }
 @media (max-width: 1023px) { .page { padding: 0 32px; grid-template-columns: 272px minmax(0, 1fr); column-gap: 32px; } }
 
-/* Phone: one column that scrolls. The coach leans on the plan, which folds into a bar, and the
+/* Phone: one column that scrolls. The coach leans on the latest workouts, which fold into a bar, and the
    message box is fixed above the tab bar, or above the keyboard when it is open. */
 @media (max-width: 767px) {
   .page { --tabs: calc(68px + env(safe-area-inset-bottom)); --lift: max(var(--tabs), var(--kb)); --composer: 66px;

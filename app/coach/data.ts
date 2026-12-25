@@ -1,4 +1,4 @@
-/* The coach page's languages and types, the questions a new chat offers, and the made-up plan. Replies come
+/* The coach page's languages and types, and the questions a new chat offers. Replies come
    from the agent in `agent/`. */
 
 export const LANG_IDS = ['hi', 'en', 'bn', 'gu', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'] as const;
@@ -63,13 +63,3 @@ export type Message = { id: number; from: 'me' | 'coach'; lang: LangId; text: st
 
 /** Sent with one tap. The coach answers them in the picked language. */
 export const ASKS = ['What do I train today?', 'Which lift needs work?', 'What’s good for dinner?', 'My shoulder is sore'];
-
-export const PLAN = {
-  title: 'Three days for strength',
-  request: 'I want to change my strength plan',
-  days: [
-    { day: 'Mon', name: 'Pull Day', sets: 16 },
-    { day: 'Wed', name: 'Push Day', sets: 16 },
-    { day: 'Fri', name: 'Leg Day', sets: 17 },
-  ],
-};
