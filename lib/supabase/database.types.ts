@@ -5,6 +5,7 @@ export type Database = {
     Tables: {
       chats: {
         Row: {
+          client_id: number;
           created_at: string;
           id: string;
           updated_at: string;
@@ -12,12 +13,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          client_id: number;
           created_at?: string;
           id?: string;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
+          client_id?: number;
           created_at?: string;
           id?: string;
           updated_at?: string;
@@ -27,50 +30,106 @@ export type Database = {
       };
       food_logs: {
         Row: {
-          amount: number;
-          carbs: number;
+          amount: number | null;
+          carbs: number | null;
           created_at: string;
           day: string;
-          fat: number;
-          food_id: string;
+          fat: number | null;
+          food_id: string | null;
           id: string;
           kcal: number;
+          log_id: number;
           meal: string;
-          protein: number;
+          name: string;
+          portion: string | null;
+          position: number;
+          protein: number | null;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
-          amount: number;
-          carbs: number;
+          amount?: number | null;
+          carbs?: number | null;
           created_at?: string;
           day?: string;
-          fat: number;
-          food_id: string;
+          fat?: number | null;
+          food_id?: string | null;
           id?: string;
           kcal: number;
+          log_id: number;
           meal: string;
-          protein: number;
+          name: string;
+          portion?: string | null;
+          position?: number;
+          protein?: number | null;
           user_id?: string;
         };
         Update: {
-          amount?: number;
-          carbs?: number;
+          amount?: number | null;
+          carbs?: number | null;
           created_at?: string;
           day?: string;
-          fat?: number;
-          food_id?: string;
+          fat?: number | null;
+          food_id?: string | null;
           id?: string;
           kcal?: number;
+          log_id?: number;
           meal?: string;
-          protein?: number;
+          name?: string;
+          portion?: string | null;
+          position?: number;
+          protein?: number | null;
           user_id?: string;
+        };
+        Relationships: [];
+      };
+      foods: {
+        Row: {
+          also: string[];
+          carbs: number;
+          fat: number;
+          id: string;
+          kcal: number;
+          name: string;
+          names: NonNullable<Json>;
+          portion: string;
+          position: number;
+          protein: number;
+          source: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          also?: string[];
+          carbs: number;
+          fat: number;
+          id: string;
+          kcal: number;
+          name: string;
+          names: NonNullable<Json>;
+          portion: string;
+          position: number;
+          protein: number;
+          source: NonNullable<Json>;
+        };
+        Update: {
+          also?: string[];
+          carbs?: number;
+          fat?: number;
+          id?: string;
+          kcal?: number;
+          name?: string;
+          names?: NonNullable<Json>;
+          portion?: string;
+          position?: number;
+          protein?: number;
+          source?: NonNullable<Json>;
         };
         Relationships: [];
       };
       messages: {
         Row: {
           chat_id: string;
+          client_id: number;
           created_at: string;
           failed: boolean;
           id: string;
@@ -83,6 +142,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           chat_id: string;
+          client_id: number;
           created_at?: string;
           failed?: boolean;
           id?: string;
@@ -94,6 +154,7 @@ export type Database = {
         };
         Update: {
           chat_id?: string;
+          client_id?: number;
           created_at?: string;
           failed?: boolean;
           id?: string;
@@ -115,50 +176,133 @@ export type Database = {
       };
       profiles: {
         Row: {
+          activities: NonNullable<Json>;
+          company: string[];
           created_at: string;
           distance_unit: string;
           experience: string;
           goals: string[];
+          height_cm: number | null;
+          home_lat: number | null;
+          home_lng: number | null;
           houses: number;
           id: string;
           injuries: string;
           language: string;
           level: number;
           name: string;
+          places: string[];
+          times: string[];
           updated_at: string;
+          weight_kg: number | null;
           weight_unit: string;
           xp: number;
         };
         ComputedFields: never;
         Insert: {
+          activities?: NonNullable<Json>;
+          company?: string[];
           created_at?: string;
           distance_unit?: string;
           experience?: string;
           goals?: string[];
+          height_cm?: number | null;
+          home_lat?: number | null;
+          home_lng?: number | null;
           houses?: number;
           id: string;
           injuries?: string;
           language?: string;
           level?: number;
           name?: string;
+          places?: string[];
+          times?: string[];
           updated_at?: string;
+          weight_kg?: number | null;
           weight_unit?: string;
           xp?: number;
         };
         Update: {
+          activities?: NonNullable<Json>;
+          company?: string[];
           created_at?: string;
           distance_unit?: string;
           experience?: string;
           goals?: string[];
+          height_cm?: number | null;
+          home_lat?: number | null;
+          home_lng?: number | null;
           houses?: number;
           id?: string;
           injuries?: string;
           language?: string;
           level?: number;
           name?: string;
+          places?: string[];
+          times?: string[];
           updated_at?: string;
+          weight_kg?: number | null;
           weight_unit?: string;
           xp?: number;
+        };
+        Relationships: [];
+      };
+      quest_logs: {
+        Row: {
+          demo: boolean;
+          finished_at: string;
+          id: number;
+          name: string;
+          quest: string;
+          user_id: string;
+          xp: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          demo?: boolean;
+          finished_at: string;
+          id: number;
+          name: string;
+          quest: string;
+          user_id?: string;
+          xp: number;
+        };
+        Update: {
+          demo?: boolean;
+          finished_at?: string;
+          id?: number;
+          name?: string;
+          quest?: string;
+          user_id?: string;
+          xp?: number;
+        };
+        Relationships: [];
+      };
+      usda_foods: {
+        Row: {
+          carbs: number;
+          fat: number;
+          id: number;
+          kcal: number;
+          name: string;
+          protein: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          carbs: number;
+          fat: number;
+          id: number;
+          kcal: number;
+          name: string;
+          protein: number;
+        };
+        Update: {
+          carbs?: number;
+          fat?: number;
+          id?: number;
+          kcal?: number;
+          name?: string;
+          protein?: number;
         };
         Relationships: [];
       };
@@ -180,6 +324,34 @@ export type Database = {
           day?: string;
           glasses?: number;
           updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      workout_logs: {
+        Row: {
+          exercises: NonNullable<Json>;
+          finished_at: string;
+          id: number;
+          seconds: number;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          exercises: NonNullable<Json>;
+          finished_at: string;
+          id: number;
+          seconds: number;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          exercises?: NonNullable<Json>;
+          finished_at?: string;
+          id?: number;
+          seconds?: number;
+          title?: string;
           user_id?: string;
         };
         Relationships: [];

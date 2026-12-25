@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useAccount } from '../account/session';
+import { dayOf, waterLogs } from '../history/store';
 import { GLASSES, GLASS_LITRES, START_GLASSES } from './data';
 import s from './Water.module.css';
 import ui from './ui.module.css';
@@ -8,7 +10,16 @@ import ui from './ui.module.css';
 const GOAL = GLASSES * GLASS_LITRES;
 
 export function Water() {
-  const [level, setLevel] = useState(START_GLASSES);
+  // Without an account it starts from made-up glasses, which are not kept.
+  const [demo, setDemo] = useState(START_GLASSES);
+  const signedIn = !!useAccount();
+  const kept = waterLogs.use();
+  const today = kept && dayOf(Date.now());
+  const level = signedIn ? (kept?.find((w) => w.id === today)?.glasses ?? 0) : demo;
+  function setLevel(glasses: number) {
+    if (signedIn) waterLogs.save({ id: dayOf(Date.now()), at: Date.now(), glasses });
+    else setDemo(glasses);
+  }
   const full = level === GLASSES;
   return (
     <section aria-labelledby="water">

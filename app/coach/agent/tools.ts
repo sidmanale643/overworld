@@ -2,11 +2,11 @@ import { tool, type ToolRuntime } from 'langchain';
 import { z } from 'zod';
 import type { Food } from '../../food/foods';
 import { GLASS_LITRES, GLASSES, LOGGED, START_GLASSES, totalOf } from '../../food/data';
+import { loadFoods } from '../../food/loadFoods';
 import { DETAILS } from '../../profile/data';
 import { LIFTS } from '../../progress/data';
 import { WORKOUTS } from '../../workout/data';
 import { LANG_IDS, PLAN, type LangId, type Meal, type MealItem } from '../data';
-import { loadFoods } from './foodList';
 import { Sandbox } from './sandbox';
 
 /* What the coach can look up and do. The food list comes from Supabase. The rest is still the pages' made-up data:

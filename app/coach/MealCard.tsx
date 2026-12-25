@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { foodLogs, newLogId, type MealId } from '../history/store';
 import { Icon } from './icons';
 import type { Meal, MealItem } from './data';
 import s from './MealCard.module.css';
@@ -27,13 +28,19 @@ export function MealCard({ meal, onChange, onLogged, onStatus }: { meal: Meal; /
 
   function log() {
     setState('logged');
-    onChange({ ...meal, items, logged: true });
+    const logId = newLogId();
+    foodLogs.save({
+      id: logId, at: Date.now(), meal: name as MealId,
+      items: items.filter((item) => item.amount > 0).map((item) => ({ name: item.name, amount: item.amount, portion: item.unit && `1 ${item.unit.one}`, kcal: kcal(item) })),
+    });
+    onChange({ ...meal, items, logged: true, logId });
     onLogged();
     onStatus(`Logged as ${name}, ${total} kcal`);
   }
   function undo() {
     setUndone(true);
-    onChange({ ...meal, items, logged: false });
+    if (meal.logId) foodLogs.remove(meal.logId);
+    onChange({ ...meal, items, logged: false, logId: undefined });
     setState('asking');
     onStatus(`${meal.name} is no longer logged`);
   }

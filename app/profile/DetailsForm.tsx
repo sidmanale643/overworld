@@ -8,12 +8,15 @@ import ui from './ui.module.css';
 
 const SAVED_FOR = 4000;
 
-export function DetailsForm({ saved, onSave }: { saved: Details; onSave: (details: Details) => void }) {
+export function DetailsForm({ saved, onSave }: { saved: Details; /** False if it could not be saved. */ onSave: (details: Details) => Promise<boolean> }) {
   const [draft, setDraft] = useState(saved);
   const [justSaved, setJustSaved] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [noName, setNoName] = useState(false);
   const name = useRef<HTMLInputElement>(null);
 
+  // About you offers more goals than this page. The ones picked there show here too.
+  const goals = [...GOALS, ...saved.goals.filter((goal) => !GOALS.includes(goal))];
   const changed = JSON.stringify(draft) !== JSON.stringify(saved);
 
   useEffect(() => {
@@ -25,10 +28,11 @@ export function DetailsForm({ saved, onSave }: { saved: Details; onSave: (detail
   function change(part: Partial<Details>) {
     setDraft({ ...draft, ...part });
     setJustSaved(false);
+    setFailed(false);
     if (part.name?.trim()) setNoName(false);
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (!changed) return;
     const next = { ...draft, name: draft.name.trim(), injuries: draft.injuries.trim() };
@@ -38,8 +42,9 @@ export function DetailsForm({ saved, onSave }: { saved: Details; onSave: (detail
       return;
     }
     setDraft(next);
-    onSave(next);
-    setJustSaved(true);
+    const done = await onSave(next);
+    setFailed(!done);
+    setJustSaved(done);
   }
 
   return (
@@ -60,7 +65,7 @@ export function DetailsForm({ saved, onSave }: { saved: Details; onSave: (detail
 
       <div className={s.line}>
         <span id="goals">Goals</span>
-        <PickMany labelledBy="goals" options={GOALS} value={draft.goals} onChange={(goals) => change({ goals })} />
+        <PickMany labelledBy="goals" options={goals} value={draft.goals} onChange={(goals) => change({ goals })} />
       </div>
 
       <div className={s.line}>
@@ -93,6 +98,7 @@ export function DetailsForm({ saved, onSave }: { saved: Details; onSave: (detail
           )}
           {justSaved ? 'Saved' : 'Save changes'}
         </button>
+        {failed && <p className={s.error} role="alert">Your changes could not be saved. Check your connection and try again.</p>}
         <span className={s.hidden} role="status">{justSaved ? 'Your changes are saved.' : ''}</span>
       </div>
     </form>

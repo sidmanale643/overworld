@@ -1,13 +1,15 @@
+import { note } from '../account/outbox';
 import type { Message } from './data';
 
-/* Chats are kept in this browser until there is a database. Each save reads what is stored first, so that
-   two open tabs do not wipe each other's chats. If the browser stores nothing, the chats last until a reload. */
+/* Chats are kept in this browser, and in the person's account too once they are signed in: see `account/sync.ts`.
+   Each save reads what is stored first, so that two open tabs do not wipe each other's chats. If the browser stores
+   nothing, the chats last until a reload. */
 
 export type Chat = { id: number; /** When something was last said. */ at: number; messages: Message[] };
 
 const CHATS = 'overworld.chats';
 const OPEN = 'overworld.chat';
-const MOST = 50;
+export const MOST = 50;
 
 let last = 0;
 /** For chats and messages. Later ones are higher, also after a reload. */
@@ -29,8 +31,26 @@ function store(chats: Chat[]) {
     window.localStorage.setItem(CHATS, JSON.stringify(newestFirst(chats).slice(0, MOST)));
   } catch { /* Full, or not allowed. */ }
 }
-export const storeChat = (chat: Chat) => store([chat, ...loadChats().filter((c) => c.id !== chat.id)]);
-export const forgetChat = (id: number) => store(loadChats().filter((c) => c.id !== id));
+export function storeChat(chat: Chat) {
+  store([chat, ...loadChats().filter((c) => c.id !== chat.id)]);
+  note('chat', chat.id);
+}
+export function forgetChat(id: number) {
+  store(loadChats().filter((c) => c.id !== id));
+  note('chat', id);
+}
+
+const watchers = new Set<() => void>();
+/** Tells when chats came from the account. */
+export function watchChats(tell: () => void) {
+  watchers.add(tell);
+  return () => { watchers.delete(tell); };
+}
+/** For what comes from the account, which does not have to be sent back. */
+export function replaceChats(chats: Chat[]) {
+  store(chats);
+  watchers.forEach((tell) => tell());
+}
 
 /** The chat to come back to after a reload. */
 export function loadOpen(): number | null {
