@@ -3,6 +3,7 @@ import { SystemMessage, ToolMessage, createMiddleware } from 'langchain';
 import { after } from 'next/server';
 import { language, type LangId, type Meal } from '../data';
 import { backupModel, chatModel, sarvamMessages } from './model';
+import type { Person } from './person';
 import { Sandbox } from './sandbox';
 import { PROPOSE_MEAL, TOOLS, contextSchema } from './tools';
 
@@ -17,6 +18,7 @@ How you talk
 
 Facts
 - Numbers about a food, their training or their day come from your tools. Never guess them. If a food is not in the list, say so.
+- If something is not logged or not filled in, say that. Never make up a workout, a meal, a goal or a name.
 - Foods marked as an estimate are "about" that many kcal.
 - If you work out calories burned, say it is a rough guess.
 
@@ -24,7 +26,7 @@ Meals
 - When they say what they ate, call find_foods, then propose_meal, then say the total and ask if it looks right.
 - If they did not say which meal it was, pick the likeliest one.
 - You cannot log a meal. The card's button does. Never say that a meal is logged.
-- You cannot change the plan, the profile or the water count either. Suggest the change in words.
+- You cannot log a workout or change the profile or the water count either. Never offer to. Say what they can change themselves.
 
 Safety
 - Check get_profile before you suggest exercises, and work around their injuries.
@@ -66,7 +68,7 @@ export type Turn = { from: 'me' | 'coach'; text: string };
 export type Reply = { text: string; meal?: Meal };
 
 /** Answers the last turn. Nothing is remembered between calls, so the whole chat comes in each time. */
-export async function askCoach(turns: Turn[], lang: LangId, signal: AbortSignal): Promise<Reply> {
+export async function askCoach(turns: Turn[], lang: LangId, person: Person, signal: AbortSignal): Promise<Reply> {
   coach ??= build();
   const sandbox = new Sandbox(signal);
   after(() => sandbox.close());
@@ -75,7 +77,7 @@ export async function askCoach(turns: Turn[], lang: LangId, signal: AbortSignal)
   const chat = turns.slice(turns.findIndex((t) => t.from === 'me'));
   const { messages } = await coach.invoke(
     { messages: chat.map((t) => ({ role: t.from === 'me' ? 'user' : 'assistant', content: t.text })) },
-    { context: { lang, sandbox }, signal, recursionLimit: 40 },
+    { context: { lang, person, sandbox }, signal, recursionLimit: 40 },
   );
   const text = messages.at(-1)?.text.trim();
   if (!text) throw new Error('The model gave an empty reply');

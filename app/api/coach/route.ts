@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { createClient } from '../../../lib/supabase/server';
 import { askCoach } from '../../coach/agent/agent';
+import { Person } from '../../coach/agent/person';
 import { LANG_IDS } from '../../coach/data';
 
 export const maxDuration = 60;
@@ -19,8 +21,13 @@ export async function POST(request: Request) {
   if (!body.success) return Response.json({ error: z.prettifyError(body.error) }, { status: 400 });
 
   try {
+    const db = await createClient();
+    const { data: session } = await db.auth.getClaims();
+    if (!session) return Response.json({ error: 'Sign in first' }, { status: 401 });
+
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(GIVE_UP_AFTER)]);
-    return Response.json(await askCoach(body.data.turns, body.data.lang, signal));
+    const person = new Person(db, session.claims.sub, signal);
+    return Response.json(await askCoach(body.data.turns, body.data.lang, person, signal));
   } catch (error) {
     if (!request.signal.aborted) console.error('Coach:', error);
     return Response.json({ error: 'The coach could not answer' }, { status: 502 });

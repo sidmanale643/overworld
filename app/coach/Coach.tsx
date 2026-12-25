@@ -6,14 +6,14 @@ import { Asks } from './Asks';
 import { ChatBar } from './ChatBar';
 import { ChatLog } from './ChatLog';
 import { Composer } from './Composer';
-import { Plan } from './Plan';
+import { Latest } from './Latest';
 import { Stage } from './Stage';
 import type { Mood } from './Figure';
 import { useChats } from './useChats';
 import { useKeyboardInset } from './useKeyboardInset';
 import { useLanguage } from './useLanguage';
 import { useSpeech } from './useSpeech';
-import { PLAN, languageOf, type LangId, type Message } from './data';
+import { languageOf, type LangId, type Message } from './data';
 import s from './Coach.module.css';
 
 /** The last messages, as many as the coach gets to see. */
@@ -152,20 +152,13 @@ export function Coach() {
     store.remove(id);
   }
 
-  function askToChangePlan() {
-    // Focus has to happen inside the tap, or phones will not open the keyboard.
-    flushSync(() => setDraft(PLAN.request));
-    input.current?.focus();
-    input.current?.setSelectionRange(PLAN.request.length, PLAN.request.length);
-  }
-
   const mood: Mood = listening ? 'listening' : cheers ? 'cheering' : busy || hearing ? 'thinking' : playing !== null ? 'talking' : 'ready';
 
   return (
     <main ref={page} className={s.page}>
       <div className={s.side}>
         <Stage mood={mood} missed={messages.at(-1)?.failed === true} lang={lang} />
-        <Plan onChange={askToChangePlan} onUse={cheer} onStatus={setStatus} />
+        <Latest />
       </div>
       <div className={s.chat}>
         <ChatBar chats={chats} open={open} onNew={() => goTo(null)} onOpen={goTo} onDelete={remove} onRestore={store.restore} />
