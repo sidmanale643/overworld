@@ -1,7 +1,7 @@
 import { tool, type ToolRuntime } from 'langchain';
 import { z } from 'zod';
 import type { Food } from '../../food/foods';
-import { GLASS_LITRES, GLASSES, LOGGED, START_GLASSES } from '../../food/data';
+import { GLASS_LITRES, GLASSES, LOGGED, START_GLASSES, totalOf } from '../../food/data';
 import { DETAILS } from '../../profile/data';
 import { LIFTS } from '../../progress/data';
 import { WORKOUTS } from '../../workout/data';
@@ -110,13 +110,13 @@ const getTraining = tool(
 
 const getFoodToday = tool(
   () => JSON.stringify({
-    meals: Object.fromEntries(Object.entries(LOGGED).map(([meal, eaten]) => [meal, eaten ?? 'Not logged'])),
+    meals: Object.fromEntries(Object.entries(LOGGED).map(([meal, eaten]) => [meal, eaten.length ? { ...totalOf(eaten), foods: eaten } : 'Not logged'])),
     water_litres: START_GLASSES * GLASS_LITRES,
     water_goal_litres: GLASSES * GLASS_LITRES,
   }),
   {
     name: 'get_food_today',
-    description: 'The meals logged today with kcal and grams of protein, carbs and fat, and the water drunk so far.',
+    description: 'The meals logged today and the foods in each, with kcal and grams of protein, carbs and fat, and the water drunk so far.',
     schema: z.object({}),
   },
 );
