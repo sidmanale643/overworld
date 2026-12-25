@@ -50,7 +50,7 @@ export function trainingSummary(rows: WorkoutRow[], zone: string) {
   const workouts = rows.map((r) => {
     const exercises = readExercises(r.exercises);
     return {
-      date: dateText(dayOf(Date.parse(r.finished_at), zone)), title: r.title, minutes: round(r.seconds / 60), lifted_kg: round(volumeKg(exercises)),
+      date: dateText(dayOf(Date.parse(r.finished_at), zone)), title: r.title, minutes: round(r.seconds / 60), lifted_kg: round(volumeKg(exercises), 0.01),
       exercises: exercises.map((e) => ({ name: e.name, sets: e.sets.map(({ at: _, ...set }) => set) })),
     };
   });

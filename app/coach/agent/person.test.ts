@@ -47,6 +47,6 @@ describe('trainingSummary', () => {
   });
 
   test('uses the person\'s own date', () => {
-    expect(trainingSummary([workout('2026-12-24T20:00:00Z', 60, 5)], 'Asia/Kolkata').workouts[0]).toMatchObject({ date: '2026-12-25', minutes: 50, lifted_kg: 1300 });
+    expect(trainingSummary([workout('2026-12-24T20:00:00Z', 62.5, 5)], 'Asia/Kolkata').workouts[0]).toMatchObject({ date: '2026-12-25', minutes: 50, lifted_kg: 1312.5 });
   });
 });
