@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { supabaseEnv } from '../../../lib/supabase/env';
 import { BUNDLED, foodList, type Food, type FoodList } from '../../food/foods';
 
 /* The coach's food list comes from the foods table in Supabase (see supabase/migrations). The publishable key can only read it. */
@@ -21,8 +22,7 @@ const rows = z.array(z.object({
 let kept: { list: FoodList; at: number } | undefined;
 
 async function read(): Promise<Food[]> {
-  const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key } = process.env;
-  if (!url || !key) throw new Error('SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is not set');
+  const { url, key } = supabaseEnv();
   const query = new URLSearchParams({ select: Object.keys(rows.element.shape).join(','), order: 'position' });
   const res = await fetch(`${url}/rest/v1/foods?${query}`, {
     headers: { apikey: key }, cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS),
