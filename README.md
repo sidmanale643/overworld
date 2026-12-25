@@ -1,19 +1,55 @@
 # Overworld
 
-Overworld is a fitness game, built as a Next.js web app for the Sarvam hackathon.
+Overworld is a fitness game played on a map of your own streets. You train, eat and drink through the day, with a coach who speaks 11 languages. It is a Next.js web app, built for the Sarvam hackathon.
 
 ## Status
 
-The repository has the app's setup and the coach. The other pages are being added one pull request at a time.
+Pages are added one pull request at a time. These work now:
+
+| Page | What it does |
+| --- | --- |
+| `/sign-in` | Make an account or sign in with an email and a password. |
+| `/coach` | Chat with the coach by typing or talking. Tell it what you ate and it shows a meal card, which you can correct and log. |
+| `/food` | Log food for each meal from a list of 70 foods, or add the calories only. Count glasses of water, and look back at past days. |
+| `/profile` | Set your name, goals, experience, injuries, units and the coach's language. |
+
+Today, Workout and Progress are in the menu, but their pages are not here yet. Chats, food, water and the profile are saved to your account. The level and XP are still made up, and the coach works from a made-up profile, training plan and day of food.
 
 ## Run it
 
+You need Node.js 22 or later.
+
 ```bash
 npm install
+cp .env.example .env.local
+```
+
+Add two keys to `.env.local`:
+
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, from the Supabase dashboard. No page opens without it, because it is needed to check who is signed in.
+- `SARVAM_API_KEY`, from the [Sarvam dashboard](https://dashboard.sarvam.ai). Only the coach needs it.
+
+Then start the app, open http://localhost:3000/sign-in and make an account:
+
+```bash
 npm run dev
 ```
 
-Then open http://localhost:3000. The coach is at `/coach`. It needs a Sarvam API key: copy `.env.example` to `.env.local` and add yours. With a [Daytona](https://www.daytona.io) key as well, the coach can run bash commands for sums and comparisons, on a throwaway machine that is deleted after each reply. `npm run typecheck` checks the types and `npm run build` makes a production build.
+`npm run typecheck` checks the types and `npm run build` makes a production build, which needs the Supabase key too.
+
+## The coach
+
+The coach is an agent built with [Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/overview), in `app/coach/agent/`. Its models all run at Sarvam:
+
+- **Chat:** Sarvam 105B. If it fails or takes too long, GLM 5.3 Flash answers instead.
+- **Listening:** Dictate turns up to 30 seconds of speech into text.
+- **Speaking:** Bulbul v3 reads replies aloud.
+
+It speaks Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu.
+
+It has tools that look up the food list, the profile, the training plan and today's food, and it is told to take its numbers from them and never guess. With a [Daytona](https://www.daytona.io) key in `DAYTONA_API_KEY`, it can also run bash commands for sums and comparisons, on a throwaway machine that is deleted after each reply.
+
+The numbers in the food list are worked out from USDA FoodData Central. For 28 of the 70 foods they are estimates, and the list marks which.
 
 ## Database
 
