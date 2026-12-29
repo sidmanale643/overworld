@@ -4,6 +4,9 @@ import {
   Anek_Kannada, Anek_Malayalam, Anek_Odia, Anek_Tamil, Anek_Telugu,
 } from 'next/font/google';
 import { KeepSaved } from './account/KeepSaved';
+import { KeepQuests } from './quests/KeepQuests';
+import { loadDictionary } from './words/server';
+import { WordsProvider } from './words/Words';
 import './globals.css';
 
 const latin = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--f-latin' });
@@ -18,16 +21,17 @@ const taml = Anek_Tamil({ subsets: ['tamil'], preload: false, variable: '--f-tam
 const telu = Anek_Telugu({ subsets: ['telugu'], preload: false, variable: '--f-telu' });
 const fonts = [latin, deva, beng, gujr, guru, knda, mlym, orya, taml, telu].map((f) => f.variable).join(' ');
 
-export const metadata: Metadata = {
-  title: { default: 'Overworld', template: '%s · Overworld' },
-  description: 'A fitness game played on your own streets.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { sentences } = await loadDictionary();
+  return { title: { default: 'Overworld', template: '%s · Overworld' }, description: sentences['app.about'] };
+}
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ffffff' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const dictionary = await loadDictionary();
   return (
-    <html lang="en" className={fonts}>
-      <body>{children}<KeepSaved /></body>
+    <html lang={dictionary.lang} className={fonts}>
+      <body><WordsProvider dictionary={dictionary}>{children}</WordsProvider><KeepSaved /><KeepQuests /></body>
     </html>
   );
 }

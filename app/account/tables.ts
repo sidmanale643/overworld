@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { LANG_IDS, type LangId, type Meal, type Message } from '../coach/data';
+import type { Meal, Message } from '../coach/data';
 import { loadChats, MOST, replaceChats, type Chat } from '../coach/store';
-import { readLanguage, replaceLanguage } from '../coach/useLanguage';
 import { dayOf, foodLogs, questLogs, waterLogs, workoutLogs, type FoodItem, type MealId, type QuestId, type WorkoutLog } from '../history/store';
 import type { Database, Json } from '../../lib/supabase/database.types';
-import { readExercises } from '../../lib/training/logs';
+import { forgetLanguage, pickedLanguage, readLanguage, replaceLanguage } from '../words/choice';
+import { isLang, type LangId } from '../words/languages';
 import type { Kind } from './outbox';
 
 type Db = SupabaseClient<Database>;
@@ -105,14 +105,18 @@ const chat: Table = {
 };
 
 const food = shelfTable(foodLogs, {
-  save: (db, user, log) => ok(db.from('food_logs').upsert(
-    log.items.map((item, position) => ({
-      user_id: user, log_id: log.id, position, created_at: iso(log.at), day: dateOf(log.at), meal: log.meal,
-      name: item.name, portion: item.portion ?? null, amount: item.amount ?? null,
-      kcal: item.kcal, protein: item.protein ?? null, carbs: item.carbs ?? null, fat: item.fat ?? null,
-    })),
-    { onConflict: 'user_id,log_id,position' },
-  )),
+  async save(db, user, log) {
+    await ok(db.from('food_logs').upsert(
+      log.items.map((item, position) => ({
+        user_id: user, log_id: log.id, position, created_at: iso(log.at), day: dateOf(log.at), meal: log.meal,
+        name: item.name, portion: item.portion ?? null, amount: item.amount ?? null,
+        kcal: item.kcal, protein: item.protein ?? null, carbs: item.carbs ?? null, fat: item.fat ?? null,
+      })),
+      { onConflict: 'user_id,log_id,position' },
+    ));
+    // One that had more foods in it before leaves the last ones behind.
+    await ok(db.from('food_logs').delete().eq('user_id', user).eq('log_id', log.id).gte('position', log.items.length));
+  },
   remove: (db, user, id) => ok(db.from('food_logs').delete().eq('user_id', user).eq('log_id', id)),
   async list(db, user) {
     const rows = await every((from, to) => db.from('food_logs').select().eq('user_id', user).order('log_id').order('position').range(from, to));
@@ -132,13 +136,11 @@ const food = shelfTable(foodLogs, {
 
 const workout = shelfTable(workoutLogs, {
   save: (db, user, log) => ok(db.from('workout_logs').upsert({
-    user_id: user, id: log.id, title: log.title, plan: log.plan ?? null, seconds: Math.round(log.seconds), exercises: log.exercises, finished_at: iso(log.at),
+    user_id: user, id: log.id, title: log.title, seconds: Math.round(log.seconds), exercises: log.exercises, finished_at: iso(log.at),
   })),
   remove: (db, user, id) => ok(db.from('workout_logs').delete().eq('user_id', user).eq('id', id)),
   list: async (db, user) => (await every((from, to) => db.from('workout_logs').select().eq('user_id', user).order('id').range(from, to)))
-    .map((r): WorkoutLog => ({
-      id: r.id, at: Date.parse(r.finished_at), title: r.title, ...(r.plan ? { plan: r.plan } : {}), seconds: r.seconds, exercises: readExercises(r.exercises),
-    })),
+    .map((r) => ({ id: r.id, at: Date.parse(r.finished_at), title: r.title, seconds: r.seconds, exercises: r.exercises as WorkoutLog['exercises'] })),
 });
 
 const quest = shelfTable(questLogs, {
@@ -158,18 +160,19 @@ const water = shelfTable(waterLogs, {
 });
 
 const language: Table = {
-  // English is also what it is before anybody picks, so it is no reason to change the account's.
-  ids: () => (readLanguage() === 'en' ? [] : [0]),
+  // An account is in English until somebody picks, so English here is no reason to change the account's.
+  ids: () => ((pickedLanguage() ?? 'en') === 'en' ? [] : [0]),
   async send(db, user) {
     await ok(db.from('profiles').update({ language: readLanguage() }).eq('id', user));
   },
   async fetch(db, user) {
     const { language: theirs } = await ok(db.from('profiles').select('language').eq('id', user).single());
     return (keep) => {
-      if (!keep(0) && LANG_IDS.includes(theirs as LangId)) replaceLanguage(theirs as LangId);
+      // For the same reason, English there does not change a page that is in the browser's own language.
+      if (!keep(0) && isLang(theirs) && (theirs !== 'en' || pickedLanguage())) replaceLanguage(theirs);
     };
   },
-  clear: () => replaceLanguage('en'),
+  clear: forgetLanguage,
 };
 
 export const TABLES: Record<Kind, Table> = { chat, food, workout, quest, water, language };

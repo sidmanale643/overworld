@@ -1,8 +1,11 @@
 import { KINDS, loadOwner, note, noted, sent, storeOwner, whenNoted } from './outbox';
-import { ownTimeZone } from '../../lib/training/weeks';
-import { saveProfile } from './profile';
+import { storeOpen } from '../coach/store';
+import { dropUnderWay } from '../live-workout/underWay';
+import { claimPlaces, forgetPlaces } from '../map/places';
+import { NOBODY, claimMe, forgetHere, saveProfile } from './profile';
 import { currentAccount, lookAgain, supabase, watchAccount, type Account } from './session';
 import { TABLES } from './tables';
+import { clearDailyCache } from '../quests/useDailyQuests';
 
 /* Keeps the browser and the signed-in person's account the same. Pages only ever read and write the browser, so they
    work the same with a bad connection or without an account. What changed is sent right away, or once there is a
@@ -55,23 +58,8 @@ const both = () => {
 
 function clear() {
   storeOwner(null);
+  clearDailyCache();
   KINDS.forEach((kind) => TABLES[kind].clear());
-}
-
-/** Tells the account which time zone the person is in, so the server knows when their day starts. Again only when they
-    move, or sign in as someone else. */
-const ZONE_KEY = 'overworld.timeZone';
-function saveTimeZone(user: string) {
-  const zone = ownTimeZone();
-  const said = `${user} ${zone}`;
-  try {
-    if (localStorage.getItem(ZONE_KEY) === said) return;
-  } catch {
-    return;
-  }
-  saveProfile({ time_zone: zone }).then((saved) => {
-    if (saved) try { localStorage.setItem(ZONE_KEY, said); } catch {}
-  });
 }
 
 function changed(account: Account) {
@@ -87,8 +75,41 @@ function changed(account: Account) {
     // What they did before they signed in is theirs too. After somebody else's was cleared, there is none.
     KINDS.forEach((kind) => TABLES[kind].ids().forEach((id) => note(kind, id)));
   }
+  queue(() => claimMe(account.id));
+  queue(() => claimPlaces(account.id));
   both();
-  saveTimeZone(account.id);
+}
+
+const LOGS = ['food_logs', 'workout_logs', 'quest_logs', 'water_logs', 'chats'] as const;
+
+/** Deletes everything the person logged or told us, from their account and from this browser. False if the account still has some of it. */
+export async function deleteAll(): Promise<boolean> {
+  const job = line.then(async () => {
+    const db = supabase();
+    const user = currentAccount()?.id;
+    if (db && user) {
+      const { error: dailyError } = await db.rpc('clear_daily_quests');
+      if (dailyError) throw dailyError;
+      // The messages go with their chats.
+      for (const table of LOGS) {
+        const { error } = await db.from(table).delete().eq('user_id', user);
+        if (error) throw error;
+      }
+      if (!(await saveProfile({ ...NOBODY, home_lng: null, home_lat: null }))) throw new Error('The profile was not emptied');
+    }
+    KINDS.forEach((kind) => { if (kind !== 'language') TABLES[kind].clear(); });
+    clearDailyCache();
+    noted().forEach(sent);
+    dropUnderWay();
+    storeOpen(null);
+    forgetHere();
+    forgetPlaces();
+  });
+  line = job.catch(() => {});
+  return job.then(() => true, (error) => {
+    console.warn('Not everything was deleted', error);
+    return false;
+  });
 }
 
 /** Starts it all. Returns how to stop. */
