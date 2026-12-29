@@ -1,0 +1,45 @@
+.quests { display: grid; gap: 6px; }
+.quest { padding: 12px 0; }
+.main { padding: 16px; margin: 0 -16px 8px; border: 2.5px solid var(--ink); border-radius: 22px; background: #fff; }
+.row { position: relative; display: flex; align-items: center; gap: 16px; }
+.tile { position: relative; flex: none; width: 56px; height: 56px; border: 2.5px solid var(--ink); border-radius: 16px; overflow: hidden; background: #fff; }
+.tile i { position: absolute; left: 0; right: 0; bottom: 0; transition: height .5s; }
+.tile svg { position: absolute; left: 10.5px; top: 10.5px; }
+.what { flex: 1; }
+.what h2 { font-size: 21px; font-stretch: 100%; font-weight: 700; letter-spacing: 0; line-height: 1.15; }
+.what p { margin-top: 2px; font-size: 17px; line-height: 1.25; color: var(--soft); }
+.xp { white-space: nowrap; font-size: 18px; }
+.whole { font-weight: inherit; text-align: left; }
+.whole::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.whole:focus-visible { outline: none; }
+.whole:focus-visible::after { outline: 3px solid var(--water); outline-offset: 3px; }
+.actions { display: flex; gap: 10px; margin-top: 14px; }
+.actions > * { flex: 1; height: 54px; padding: 3px 12px 0; }
+:root:not(:lang(en)) .actions > * { height: auto; min-height: 54px; padding: 7px 10px 5px; }
+.actions svg { flex: none; margin-top: -3px; }
+/* Above the link that covers the whole row. */
+.inRow { position: relative; z-index: 1; flex: none; display: flex; gap: 8px; }
+
+@media (hover: hover) {
+  .whole:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+}
+
+/* Two columns under the map: the walk on the left, the rest on the right. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .quests { grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
+  .main { grid-row: 1 / span 3; margin: 0; }
+  .row { gap: 12px; }
+  .what h2 { font-size: 19px; text-wrap: balance; }
+  .what p { font-size: 16px; }
+  :is(.drink, .start) { padding: 2px 12px 0; }
+}
+
+@media (max-width: 767px) {
+  .quests { gap: 2px; }
+  .main { padding: 12px; margin: 0 -14.5px 8px; }
+  .row { gap: 12px; min-height: 56px; }
+  .what h2 { font-size: 19px; text-wrap: balance; }
+  .what p { font-size: 16px; }
+  .actions { margin-top: 12px; }
+  :is(.drink, .start) { padding: 2px 12px 0; font-size: 17px; }
+}
