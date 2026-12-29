@@ -1,0 +1,58 @@
+/* The map is never cut by a line at the top or left: it fades into the paper, as in the pictures. */
+.map { overflow: hidden; }
+.map .canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+.map .canvas[data-ready] { opacity: 1; }
+
+/* What stands on the map is placed by its foot, at the top left of its holder. */
+.map { --m: 1; }
+/* The map library sets its own font for everything on it. */
+.you, .sign { position: absolute; left: 0; top: 0; pointer-events: none; font-family: var(--font); color: var(--ink); }
+.you svg { position: absolute; left: -45px; top: -104px; transform: scale(var(--m)); transform-origin: 45px 104px; }
+
+.fadeLeft, .fadeTop { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+.post { position: absolute; transform: scale(var(--m)); transform-origin: 0 0; }
+.pole { position: absolute; left: -10px; top: -41px; }
+.disc { position: absolute; left: -31px; top: -100px; width: 62px; height: 62px; border: 2.5px solid var(--ink); border-radius: 31px; display: grid; place-items: center; transition: background .5s; }
+.label { position: absolute; left: calc(40px * var(--m)); top: calc(-69px * var(--m)); transform: translateY(-50%); min-height: calc(56px * var(--m)); padding: 6px 12px 4px; border-radius: 12px; background: #fff; white-space: nowrap; line-height: 1.2; font-size: 18px; display: flex; flex-direction: column; justify-content: center; }
+.label span { font-size: 16px; color: var(--soft); }
+.label[data-side='left'] { left: auto; right: calc(40px * var(--m)); text-align: right; }
+.label[data-side='top'] { left: 0; top: calc(-104px * var(--m)); transform: translate(-50%, -100%); text-align: center; }
+
+.zoom { position: absolute; right: 48px; bottom: 40px; display: grid; gap: 8px; }
+.zoom button { font-size: 26px; font-weight: 600; }
+.credit { position: absolute; right: 112px; bottom: 40px; padding: 4px 8px 2px; border-radius: 8px; background: #fff; font-size: 14px; color: var(--soft); white-space: nowrap; }
+.credit a:hover { text-decoration: underline; }
+.failed { position: absolute; right: 48px; top: 104px; padding: 18px 20px; display: grid; gap: 12px; justify-items: start; border: 2.5px solid var(--ink); border-radius: 20px; background: #fff; font-weight: 600; }
+/* Marks the part of the map that nothing covers. The places are framed inside it. */
+.clear { position: absolute; visibility: hidden; pointer-events: none; }
+
+@media (min-width: 1024px) {
+  .holder { position: absolute; inset: 0; }
+  .map { position: sticky; top: 0; height: 100svh; }
+  .fadeLeft { width: calc(max(0px, (100% - 1440px) / 2) + 600px); height: 100%; background: linear-gradient(90deg, #fff calc(100% - 132px), #ffffff00); }
+  .fadeTop { width: 100%; height: 150px; background: linear-gradient(180deg, #fff 52%, #ffffff00); }
+  .clear { left: calc(max(0px, (100% - 1440px) / 2) + 470px); right: 0; top: 80px; bottom: 0; }
+  .full .fadeLeft { display: none; }
+  /* Under the card with the heading. */
+  .full .clear { left: 0; top: 200px; }
+}
+@media (max-width: 1023px) {
+  /* Takes up any height the sheet leaves over. */
+  .holder { position: relative; flex: 1 0 clamp(320px, 42svh, 600px); }
+  .map { position: absolute; inset: 0; }
+  .fadeTop { width: 100%; height: 28px; background: linear-gradient(180deg, #fff, #ffffff00); }
+  .clear { inset: 0 0 24px; }
+  .zoom { right: 32px; bottom: 48px; }
+  .credit { right: 96px; bottom: 48px; }
+  .failed { left: 32px; right: 32px; top: 24px; }
+}
+@media (max-width: 767px) {
+  .map { --m: .8; }
+  .holder { flex-basis: clamp(250px, 100svh - 452px, 420px); }
+  .label { padding: 5px 9px 3px; font-size: 16px; }
+  .label span { font-size: 15px; }
+  .zoom { right: 14px; bottom: 36px; gap: 6px; }
+  .zoom button { width: 44px; height: 44px; }
+  .credit { right: 66px; bottom: 32px; padding: 3px 6px 1px; font-size: 13px; }
+}

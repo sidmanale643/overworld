@@ -1,0 +1,75 @@
+.page { padding: 32px 0 36px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 48px; }
+
+.head { display: grid; grid-template-columns: auto 1fr; column-gap: 32px; }
+.head h1 { font-size: 64px; line-height: 65px; }
+.range { justify-self: end; align-self: center; }
+.range button { white-space: nowrap; }
+.intro { margin-top: 11px; font-size: 20px; white-space: nowrap; }
+.detail { margin-top: 11px; min-height: 28px; font-size: 20px; text-align: right; }
+:root:not(:lang(en)) .intro { white-space: normal; }
+.hint { color: var(--soft); }
+.empty { grid-template-columns: 1fr; }
+.empty .detail { margin-top: 4px; text-align: left; }
+
+.key { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 600; }
+.key li { display: flex; align-items: center; gap: 9px; }
+.key i { flex: none; width: 22px; height: 22px; margin-top: -3px; border: 2.5px solid var(--ink); border-radius: 6px; }
+
+.stats { margin-top: 40.8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.stats dd { font-size: 56px; font-weight: 800; font-stretch: 125%; line-height: 1.02; letter-spacing: -.01em; white-space: nowrap; }
+.stats dt { font-size: 20px; }
+
+.columns { margin-top: 58.9px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.columns h2 { font-size: 28px; line-height: 1.15; }
+
+.best ul { margin-top: 12px; }
+.best li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0 4px; border-bottom: 1.5px solid var(--line); }
+.best b { white-space: nowrap; }
+
+@media (min-width: 1240px) { .hint { display: none; } }
+@media (max-width: 1439px) { .detail { font-size: 18px; } }
+@media (max-width: 1239px) {
+  .key { margin-top: 0; }
+  .head:not(.empty) { grid-template-columns: 1fr auto; }
+  .intro { grid-column: 1 / -1; }
+  .detail { grid-column: 1 / -1; margin-top: 6px; text-align: left; }
+  .stats dd { font-size: clamp(33px, 4.4vw, 54px); }
+  .columns { gap: 32px; }
+  .columns h2 { font-size: 25px; }
+}
+@media (max-width: 1179px) {
+  .columns { grid-template-columns: repeat(2, 1fr); gap: 44px 36px; }
+  .best { grid-column: 1 / -1; }
+  .best ul { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 36px; }
+}
+@media (max-width: 1023px) {
+  .page { padding-top: 24px; }
+  .wrap { padding: 0 32px; }
+  .head h1 { font-size: 56px; line-height: 1.02; }
+  .stats { gap: 16px; }
+  .stats dt { font-size: 17px; }
+}
+@media (max-width: 767px) {
+  .page { padding: 16px 0 calc(104px + env(safe-area-inset-bottom)); }
+  .wrap { padding: 0 20px; }
+  .head { display: flex; flex-direction: column; }
+  .head h1 { font-size: clamp(44px, 13.2vw, 60px); }
+  .intro { order: 1; margin-top: 8px; font-size: 18px; white-space: normal; }
+  .intro span { display: block; }
+  .head .range { order: 2; align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; }
+  .head .range button { min-height: 46px; padding: 3px 4px 0; font-size: 17px; }
+  .detail { order: 3; margin-top: 18px; min-height: 48px; font-size: 17px; }
+  .detail b, .detail span { display: block; }
+  .key { gap: 10px 22px; font-size: 17px; }
+  .stats { margin-top: 36px; grid-template-columns: repeat(2, 1fr); gap: 26px 16px; }
+  .stats dd { font-size: clamp(30px, 9vw, 52px); }
+  .stats dt { font-size: clamp(16px, 4.4vw, 18px); line-height: 1.25; }
+  .columns { margin-top: 48px; grid-template-columns: 1fr; gap: 48px; }
+  .columns h2 { font-size: 26px; }
+  .best ul { grid-template-columns: 1fr; }
+  .best li { padding: 10px 0 7px; }
+}
+/* The longest line about a month still fits on one line at 360px. */
+@media (max-width: 374px) { .detail { font-size: 16px; } }

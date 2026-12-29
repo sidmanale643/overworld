@@ -1,14 +1,18 @@
+import { language } from '../words/languages';
+import { useWords } from '../words/Words';
 import { ASKS } from './data';
 import s from './Asks.module.css';
 
 /** What a new chat starts with: things to ask with one tap. */
-export function Asks({ busy, onAsk }: { busy: boolean; onAsk: (text: string) => void }) {
+export function Asks({ name, busy, onAsk }: { /** Empty if they have not said. */ name: string; busy: boolean; onAsk: (text: string) => void }) {
+  const { t, lang } = useWords();
   return (
     <div className={s.start}>
-      <p>Ask about training, food, water or rest. Or tell me what you ate.</p>
+      <h1>{language(lang).hello}{name && `, ${name}`}</h1>
+      <p>{t('coach.start')}</p>
       <ul>
-        {ASKS.map((text) => (
-          <li key={text}><button type="button" className={s.ask} disabled={busy} onClick={() => onAsk(text)}>{text}</button></li>
+        {ASKS.map((ask) => (
+          <li key={ask}><button type="button" className={s.ask} disabled={busy} onClick={() => onAsk(t(ask))}>{t(ask)}</button></li>
         ))}
       </ul>
     </div>

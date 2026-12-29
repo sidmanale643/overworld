@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useAccount } from '../account/session';
-import { dayOf, foodLogs, newLogId } from '../history/store';
+import { removeFood } from '../history/remove';
+import { dayOf, foodLogs, newLogId, type FoodLog } from '../history/store';
+import { useWords } from '../words/Words';
 import { AddFood } from './AddFood';
-import { LOGGED, MEALS, START_MEAL, totalOf, type Entry, type Meal } from './data';
+import { MEALS, mealAt, totalOf, type Entry, type Meal } from './data';
 import type { Food } from './foods';
 import { MealFoods } from './MealFoods';
 import { Plate } from './Plate';
@@ -12,13 +13,17 @@ import { Water } from './Water';
 import s from './FoodDay.module.css';
 import ui from './ui.module.css';
 
-export function FoodDay({ foods }: { foods: Food[] }) {
+/** `asked` is the meal to open. Without one, the time of day decides. */
+export function FoodDay({ foods, asked }: { foods: Food[]; asked?: Meal }) {
+  const { t, name } = useWords();
   const kept = foodLogs.use();
-  const signedIn = !!useAccount();
-  const [meal, setMeal] = useState<Meal>(START_MEAL);
-  const [last, setLast] = useState<{ meal: Meal; id: number } | null>(null);
+  const [picked, setMeal] = useState(asked);
+  /** What just happened, and how to take it back. */
+  const [last, setLast] = useState<{ text: string; undo: () => void } | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const plate = useRef<HTMLDivElement>(null);
+  // The server does not know the person's time, so it is only asked for once the browser has the logs.
+  const meal = picked ?? (kept ? mealAt(new Date().getHours()) : 'dinner');
 
   // The "Added to dinner" note goes away by itself.
   useEffect(() => {
@@ -27,13 +32,11 @@ export function FoodDay({ foods }: { foods: Food[] }) {
     return () => clearTimeout(timer);
   }, [last]);
 
-  // What was logged today, here or with the coach, who only knows the calories. Without an account, a made-up
-  // breakfast comes first.
+  // What was logged today, here or with the coach.
   const today = (kept ?? []).filter((l) => dayOf(l.at) === dayOf(Date.now())).reverse();
-  const logged = Object.fromEntries(MEALS.map((m) => [m.id, [
-    ...(signedIn ? [] : LOGGED[m.id]),
-    ...today.filter((l) => l.meal === m.id).flatMap((l) => l.items.map(({ amount, ...food }): Entry => ({ protein: 0, carbs: 0, fat: 0, ...food, count: amount }))),
-  ]])) as Record<Meal, Entry[]>;
+  const logged = Object.fromEntries(MEALS.map((m) => [m.id, today.filter((l) => l.meal === m.id).flatMap((l) => (
+    l.items.map(({ amount, ...food }): Entry => ({ protein: 0, carbs: 0, fat: 0, ...food, count: amount }))
+  ))])) as Record<Meal, Entry[]>;
   const total = totalOf(MEALS.flatMap((m) => logged[m.id]));
 
   function log(foods: Entry[]) {
@@ -46,25 +49,28 @@ export function FoodDay({ foods }: { foods: Food[] }) {
     }
     setScrolled(away);
     const id = newLogId();
-    setLast({ meal, id });
+    setMeal(meal);
+    setLast({ text: t(`added.${meal}`), undo: () => foodLogs.remove(id) });
     foodLogs.save({ id, at: Date.now(), meal, items: foods.map(({ count, ...food }) => ({ ...food, amount: count })) });
   }
 
-  function undo() {
-    if (!last) return;
-    foodLogs.remove(last.id);
-    setLast(null);
+  function remove(from: FoodLog, item: number) {
+    const undo = removeFood(from, item);
+    setMeal(meal);
+    setLast({ text: t('do.removed', { name: name(from.items[item].name) }), undo });
   }
 
   return (
-    <main className={`${ui.page} ${s.day}`}>
+    <main className={`${ui.page} ${s.day}`} style={kept ? undefined : { visibility: 'hidden' }}>
       <div className={s.left}>
         <header className={s.head}>
-          <h1>Today’s plate</h1>
+          <h1>{t('food.plate')}</h1>
           <p>
-            {total.kcal.toLocaleString('en-GB')} kcal so far, with {total.protein}&nbsp;g&nbsp;protein, {total.carbs}&nbsp;g&nbsp;carbs and {total.fat}&nbsp;g&nbsp;fat
+            {today.length
+              ? t('food.soFar', { kcal: Math.round(total.kcal), protein: Math.round(total.protein), carbs: Math.round(total.carbs), fat: Math.round(total.fat) })
+              : t('food.nothing')}
           </p>
-          <a href="#past" className={`${ui.link} ${s.past}`}>Past food</a>
+          {kept?.some((l) => dayOf(l.at) !== dayOf(Date.now())) && <a href="#past" className={`${ui.link} ${s.past}`}>{t('past.food')}</a>}
         </header>
         <div ref={plate} className={s.plate}>
           <Plate logged={logged} meal={meal} onMeal={setMeal} late={scrolled} />
@@ -72,10 +78,12 @@ export function FoodDay({ foods }: { foods: Food[] }) {
       </div>
       <div className={s.right}>
         <div className={s.add}>
-          <AddFood foods={foods} meal={meal} onMeal={setMeal} onLog={log} addedTo={last?.meal} onUndo={undo} onPick={() => setLast(null)} />
+          <AddFood foods={foods} logs={kept ?? []} meal={meal} onMeal={setMeal} onLog={log} note={last?.text} onUndo={() => { last?.undo(); setLast(null); }} onPick={() => setLast(null)} />
         </div>
         {logged[meal].length > 0 && (
-          <div className={s.eaten}><MealFoods label={MEALS.find((m) => m.id === meal)!.label} eaten={logged[meal]} /></div>
+          <div className={s.eaten}>
+            <MealFoods label={t(`meal.${meal}`)} logs={today.filter((l) => l.meal === meal)} onRemove={remove} />
+          </div>
         )}
         <div className={s.water}><Water /></div>
       </div>

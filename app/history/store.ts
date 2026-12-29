@@ -1,6 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { readExercises } from '../../lib/training/logs';
-import type { LoggedWorkout } from '../../lib/training/types';
 import { note, type Kind } from '../account/outbox';
 
 /* Everything the person logged. It is kept in this browser, and in their account too once they are signed in: see
@@ -28,8 +26,15 @@ export type FoodLog = {
   items: FoodItem[];
 };
 
-/** Only the sets that were done. See `lib/training/types.ts`. */
-export type WorkoutLog = LoggedWorkout;
+export type WorkoutLog = {
+  id: number;
+  /** When it was finished. */
+  at: number;
+  title: string;
+  seconds: number;
+  /** Only the sets that were done. */
+  exercises: { name: string; sets: { kg: number; reps: number }[] }[];
+};
 
 export type QuestId = 'train' | 'water' | 'park' | 'food';
 export type QuestLog = {
@@ -49,8 +54,7 @@ export type WaterLog = { id: number; at: number; glasses: number };
 type Log = { id: number; at: number };
 const newestFirst = <T extends Log>(logs: T[]) => [...logs].sort((a, b) => b.at - a.at);
 
-/** `good` throws out what is broken. `tidy` brings what is left up to the current shape. */
-function shelf<T extends Log>(kind: Kind, key: string, good: (x: T) => boolean, tidy: (x: T) => T = (x) => x) {
+function shelf<T extends Log>(kind: Kind, key: string, good: (x: T) => boolean) {
   const none: T[] = [];
   const listeners = new Set<() => void>();
   let raw: string | null = null;
@@ -68,7 +72,7 @@ function shelf<T extends Log>(kind: Kind, key: string, good: (x: T) => boolean, 
     raw = now;
     try {
       const kept: unknown = JSON.parse(now ?? '[]');
-      logs = Array.isArray(kept) ? newestFirst((kept as T[]).filter((x) => typeof x?.id === 'number' && typeof x.at === 'number' && good(x)).map(tidy)) : none;
+      logs = Array.isArray(kept) ? newestFirst((kept as T[]).filter((x) => typeof x?.id === 'number' && typeof x.at === 'number' && good(x))) : none;
     } catch {
       logs = none;
     }
@@ -110,11 +114,7 @@ function shelf<T extends Log>(kind: Kind, key: string, good: (x: T) => boolean, 
 }
 
 export const foodLogs = shelf<FoodLog>('food', 'overworld.food', (x) => typeof x.meal === 'string' && Array.isArray(x.items) && x.items.every((i) => typeof i?.kcal === 'number'));
-export const workoutLogs = shelf<WorkoutLog>(
-  'workout', 'overworld.workouts',
-  (x) => Array.isArray(x.exercises),
-  ({ plan, ...x }) => ({ ...x, ...(typeof plan === 'string' && plan ? { plan } : {}), exercises: readExercises(x.exercises) }),
-);
+export const workoutLogs = shelf<WorkoutLog>('workout', 'overworld.workouts', (x) => Array.isArray(x.exercises) && x.exercises.every((e) => Array.isArray(e?.sets)));
 export const questLogs = shelf<QuestLog>('quest', 'overworld.quests', (x) => typeof x.xp === 'number' && typeof x.name === 'string');
 export const waterLogs = shelf<WaterLog>('water', 'overworld.water', (x) => typeof x.glasses === 'number');
 

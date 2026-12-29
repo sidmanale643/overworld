@@ -1,0 +1,73 @@
+/* The band is as wide as the window, so the ground line can run from edge to edge. */
+.band { position: relative; margin-top: 52px; overflow-x: clip; }
+.track { max-width: 1440px; margin: 0 auto; padding: 0 48px; display: grid; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.house { position: relative; display: block; width: 100%; text-align: center; border-radius: 10px; }
+.house:focus-visible { z-index: 1; outline-offset: 1px; }
+.house svg { width: 100%; }
+/* Every house that can start a row carries the ground line. Only the ones that do start a row show it. */
+.ground { pointer-events: none; }
+.byDay .week:not(:first-child) .ground, .byWeek .house:not(:first-child) .ground, .byMonth .house:not(:first-child) .ground { display: none; }
+
+/* The colour fills in when the range changes, not when the page first loads. */
+.fresh .floor { animation: colour-in .35s ease-out backwards; }
+@keyframes colour-in { from { fill: #fff; } }
+
+/* The label under a house: a solid pill marks today, a ring marks the chosen house. */
+.tag { display: block; width: fit-content; min-width: 42px; margin: 10px auto 0; padding: 0 9px; border-radius: 9px; line-height: 25px; font-weight: 600; white-space: nowrap; }
+.quiet { color: var(--soft); }
+.now { background: var(--ink); color: #fff; }
+.house[aria-checked='true'] .tag { box-shadow: 0 0 0 2.5px var(--ink); }
+.house[aria-checked='true'] .now { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--ink); }
+@media (hover: hover) {
+  .house:hover .tag:not(.now) { box-shadow: 0 0 0 2.5px var(--line); }
+  .house[aria-checked='true']:hover .tag:not(.now) { box-shadow: 0 0 0 2.5px var(--ink); }
+}
+.weekName { margin-top: 2px; color: var(--soft); font-size: 17px; line-height: 25px; }
+
+.byDay .track { grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.byDay .tag { width: 93.33%; min-width: 0; margin-left: 0; padding: 0; }
+.byWeek .track { grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.byMonth .track { grid-template-columns: repeat(12, 1fr); gap: 28px; }
+.monthHouse { height: 178px; }
+
+/* One height for all three ranges, so that nothing below jumps. */
+@media (min-width: 1240px) {
+  .track { min-height: 240px; align-items: end; }
+  .byDay .track { position: relative; left: 6px; }
+  .byWeek .track, .byMonth .track { padding-bottom: 27px; }
+}
+
+@media (max-width: 1439px) {
+  .byWeek .tag { min-width: 0; padding: 0 5px; font-size: 16px; }
+}
+@media (max-width: 1239px) {
+  .band { margin-top: 36px; margin-bottom: 30px; }
+  .byDay .track { gap: 20px; }
+  .byWeek .track { grid-template-columns: repeat(6, 1fr); gap: 32px 16px; }
+  .byWeek .house:nth-child(6n + 1) .ground { display: inline; }
+  .byMonth .track { gap: 16px; }
+}
+@media (max-width: 1023px) {
+  .track { padding: 0 32px; }
+  .byDay .track { grid-template-columns: repeat(2, 1fr); gap: 32px 28px; }
+  .byDay .week:nth-child(odd) .ground { display: inline; }
+  .byMonth .track { gap: 12px; }
+}
+@media (max-width: 767px) {
+  .band { margin-top: 20px; margin-bottom: 24px; }
+  .track { padding: 0 20px; }
+  .tag { line-height: 28px; font-size: 17px; }
+
+  .byDay { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .byDay::-webkit-scrollbar { display: none; }
+  .byDay .track { width: max-content; min-width: 100%; grid-template-columns: repeat(4, 315px); gap: 24px; padding-top: 4px; padding-bottom: 4px; overflow-x: clip; }
+
+  .byWeek .track { grid-template-columns: repeat(3, 1fr); gap: 18px 14px; }
+  /* Lower houses, so that all four rows and the words above them fit on one screen. */
+  .weekHouses { height: 88px; }
+  .byWeek .tag { margin-top: 8px; line-height: 25px; }
+  .byWeek .house:nth-child(3n + 1) .ground, .byMonth .house:nth-child(6n + 1) .ground { display: inline; }
+  .byMonth .track { grid-template-columns: repeat(6, 1fr); gap: 28px 8px; }
+  .byMonth .tag { min-width: 0; }
+}

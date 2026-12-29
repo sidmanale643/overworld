@@ -18,6 +18,9 @@
 .label { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 5%; line-height: 1.25; white-space: nowrap; }
 .label b { font-size: clamp(17px, 4cqw, 24px); }
 .note { font-size: clamp(16px, 3cqw, 18px); color: var(--soft); }
+:root:not(:lang(en)) .label b { max-width: 100%; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; }
+.label:is(:lang(ta), :lang(ml)) b { font-size: clamp(14px, 3.2cqw, 19px); }
+.note span { display: block; }
 .full .label { padding-bottom: 25%; }
 .full .note { color: var(--ink); font-weight: 700; }
 
@@ -36,8 +39,8 @@
   .dinner { --x: 37%; --y: 67.5%; --d: 39.5%; }
 }
 
-/* The meal picker is no longer beside the plate, so the picked bowl shows it too. */
-@media (max-width: 1239px) { .bowl[aria-pressed='true'] { border-width: 4.5px; } }
+/* The meal that food is added to. */
+.bowl[aria-pressed='true'] { border-width: 4.5px; }
 
 /* Phone: an oval thali with bowls of nearly one size. It is shorter, and every label stays at reading size. */
 @media (max-width: 767px) {
@@ -50,7 +53,10 @@
   .snack { --x: 80.1%; --y: 51.6%; --d: 31.6%; }
   .bowl::after { inset: 4px; }
   .label b { font-size: clamp(17px, 5cqw, 20px); }
+  :root:not(:lang(en)) .label b { max-width: 80%; font-size: 15px; }
+  :root:is(:lang(ta), :lang(ml)) .label b { font-size: 14px; }
   .note { font-size: clamp(16px, 4.4cqw, 18px); }
+  .note:lang(ta) { font-size: 14px; }
   .full .label { padding-bottom: 14%; }
   .grains { translate: 0 6%; }
 }

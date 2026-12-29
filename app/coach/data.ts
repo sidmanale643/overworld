@@ -1,37 +1,7 @@
-/* The coach page's languages and types, and the questions a new chat offers. Replies come
-   from the agent in `agent/`. */
+/* The coach page's types, and the questions a new chat offers. Replies come from the agent in `agent/`. */
 
-export const LANG_IDS = ['hi', 'en', 'bn', 'gu', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'] as const;
-export type LangId = (typeof LANG_IDS)[number];
-
-export type Language = {
-  id: LangId;
-  name: string;
-  letter: string;
-  /** How the coach greets in it. */
-  hello: string;
-  /** Its own colour. Five are the plain tokens, the other six are two tokens mixed. */
-  colour: string;
-};
-
-const mix = (a: string, b: string, share = 50) => `color-mix(in oklch, var(--${a}) ${share}%, var(--${b}))`;
-
-export const LANGUAGES: Language[] = [
-  { id: 'hi', name: 'Hindi', letter: 'अ', hello: 'नमस्ते', colour: 'var(--pink)' },
-  { id: 'en', name: 'English', letter: 'A', hello: 'Hello', colour: 'var(--train)' },
-  { id: 'bn', name: 'Bengali', letter: 'অ', hello: 'নমস্কার', colour: 'var(--water)' },
-  { id: 'gu', name: 'Gujarati', letter: 'અ', hello: 'નમસ્તે', colour: 'var(--food)' },
-  { id: 'kn', name: 'Kannada', letter: 'ಅ', hello: 'ನಮಸ್ಕಾರ', colour: mix('water', 'park') },
-  { id: 'ml', name: 'Malayalam', letter: 'അ', hello: 'നമസ്കാരം', colour: mix('food', 'train') },
-  { id: 'mr', name: 'Marathi', letter: 'म', hello: 'नमस्कार', colour: mix('water', 'pink', 35) },
-  { id: 'or', name: 'Odia', letter: 'ଅ', hello: 'ନମସ୍କାର', colour: 'var(--park)' },
-  { id: 'pa', name: 'Punjabi', letter: 'ਅ', hello: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', colour: mix('park', 'train') },
-  { id: 'ta', name: 'Tamil', letter: 'அ', hello: 'வணக்கம்', colour: mix('food', 'pink') },
-  { id: 'te', name: 'Telugu', letter: 'అ', hello: 'నమస్కారం', colour: mix('water', 'pink', 72) },
-];
-
-const byId = new Map(LANGUAGES.map((l) => [l.id, l]));
-export const language = (id: LangId) => byId.get(id)!;
+import type { LangId } from '../words/languages';
+import type { Key } from '../words/dictionary';
 
 /* Each script's Unicode block, to tell which language a typed message is in. */
 const SCRIPTS: [RegExp, LangId][] = [
@@ -50,10 +20,15 @@ export function languageOf(text: string, current: LangId): LangId {
 export type MealItem = {
   id: string;
   name: string;
-  /** kcal for one. */
+  /** Its name in the language of the chat, unless that is English. */
+  localName?: string;
+  /** For one, in kcal and grams. Cards from before the grams were kept only have the kcal. */
   kcal: number;
+  protein?: number; carbs?: number; fat?: number;
   amount: number;
   step: number;
+  /** The largest amount the card goes to. 12 if it is not there. */
+  most?: number;
   /** Counted in this, such as bowls. Without it the amount shows as "× 2". */
   unit?: { one: string; many: string };
 };
@@ -61,5 +36,5 @@ export type Meal = { name: string; items: MealItem[]; /** They pressed the card'
 
 export type Message = { id: number; from: 'me' | 'coach'; lang: LangId; text: string; meal?: Meal; /** An error, not something the coach said. */ failed?: true };
 
-/** Sent with one tap. The coach answers them in the picked language. */
-export const ASKS = ['What do I train today?', 'Which lift needs work?', 'What’s good for dinner?', 'My shoulder is sore'];
+/** Sent with one tap, in the picked language. */
+export const ASKS = ['coach.askTrain', 'coach.askLift', 'coach.askDinner', 'coach.askSore'] as const satisfies Key[];

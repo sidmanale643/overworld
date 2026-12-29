@@ -28,6 +28,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      daily_quests: {
+        Row: {
+          ai_generated: boolean;
+          created_at: string;
+          day: string;
+          ends_at: string;
+          plan: Json;
+          starts_at: string;
+          time_zone: string;
+          user_id: string;
+        };
+        Insert: {
+          ai_generated?: boolean;
+          created_at?: string;
+          day: string;
+          ends_at: string;
+          plan: Json;
+          starts_at: string;
+          time_zone: string;
+          user_id: string;
+        };
+        Update: {
+          ai_generated?: boolean;
+          created_at?: string;
+          day?: string;
+          ends_at?: string;
+          plan?: Json;
+          starts_at?: string;
+          time_zone?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       food_logs: {
         Row: {
           amount: number | null;
@@ -192,8 +225,8 @@ export type Database = {
           level: number;
           name: string;
           places: string[];
-          time_zone: string | null;
           times: string[];
+          time_zone: string | null;
           updated_at: string;
           weight_kg: number | null;
           weight_unit: string;
@@ -217,8 +250,8 @@ export type Database = {
           level?: number;
           name?: string;
           places?: string[];
-          time_zone?: string | null;
           times?: string[];
+          time_zone?: string | null;
           updated_at?: string;
           weight_kg?: number | null;
           weight_unit?: string;
@@ -241,8 +274,8 @@ export type Database = {
           level?: number;
           name?: string;
           places?: string[];
-          time_zone?: string | null;
           times?: string[];
+          time_zone?: string | null;
           updated_at?: string;
           weight_kg?: number | null;
           weight_unit?: string;
@@ -336,7 +369,6 @@ export type Database = {
           exercises: NonNullable<Json>;
           finished_at: string;
           id: number;
-          plan: string | null;
           seconds: number;
           title: string;
           user_id: string;
@@ -346,7 +378,6 @@ export type Database = {
           exercises: NonNullable<Json>;
           finished_at: string;
           id: number;
-          plan?: string | null;
           seconds: number;
           title: string;
           user_id?: string;
@@ -355,7 +386,6 @@ export type Database = {
           exercises?: NonNullable<Json>;
           finished_at?: string;
           id?: number;
-          plan?: string | null;
           seconds?: number;
           title?: string;
           user_id?: string;
@@ -367,7 +397,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      prepare_llm_daily_quest: { Args: { p_user: string }; Returns: Json };
+      due_llm_quest_users: { Args: { p_limit: number }; Returns: { user_id: string }[] };
+      save_daily_quest: {
+        Args: { p_user: string; p_day: string; p_expected: Json; p_plan: Json; p_completed: string[]; p_regenerate: boolean };
+        Returns: Json;
+      };
+      ensure_daily_quests: { Args: { p_time_zone: string }; Returns: Json };
+      regenerate_daily_quests: { Args: { p_time_zone: string; p_completed: string[] }; Returns: Json };
+      clear_daily_quests: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

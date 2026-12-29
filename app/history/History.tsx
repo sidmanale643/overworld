@@ -2,56 +2,66 @@
 
 import { useState } from 'react';
 import { useAccount } from '../account/session';
+import { useWords } from '../words/Words';
 import { foodDays, questDays, summary, workoutDays, type DayRow } from './days';
+import { removeFood } from './remove';
 import { dayOf, foodLogs, questLogs, workoutLogs } from './store';
 import s from './History.module.css';
 import ui from './ui.module.css';
 
 const PAGE = 14;
-const WORDS = {
-  food: { title: 'Past food', empty: 'Nothing logged yet. What you log is kept here, day by day.' },
-  workouts: { title: 'Past workouts', empty: 'No workouts yet. Each one you finish is kept here, with every set.' },
-  quests: { title: 'Past quests', empty: 'No quests done yet. Each one you finish is kept here, day by day.' },
-};
 
-function nameOf(day: number) {
-  const now = new Date();
-  const text = new Date(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  if (day === dayOf(now.getTime())) return `Today, ${text}`;
-  if (day === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime()) return `Yesterday, ${text}`;
-  return text;
-}
-const monthOf = (day: number) => new Date(day).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-
-/** What was logged on this and earlier days, newest first. It goes at the foot of a page, which links to it with #past. */
-export function History({ kind }: { kind: keyof typeof WORDS }) {
+/** What was logged on earlier days, newest first. It goes at the foot of a page, which links to it with #past. Today's
+    workouts are in it too: the page above does not list them. It is not there until there is something in it. */
+export function History({ kind }: { kind: 'food' | 'workouts' | 'quests' }) {
+  const w = useWords();
+  const { t, name } = w;
   const [shown, setShown] = useState(PAGE);
+  /** What was just removed, and how to put it back. */
+  const [removed, setRemoved] = useState<{ text: string; undo: () => void } | null>(null);
   const signedIn = !!useAccount();
-  const food = foodLogs.use();
+  const today = dayOf(Date.now());
+  const past = <T extends { at: number }>(logs: T[] | null) => logs?.filter((l) => dayOf(l.at) !== today);
+  const food = past(foodLogs.use());
   const workouts = workoutLogs.use();
-  const quests = questLogs.use();
-  const { title, empty } = WORDS[kind];
+  const quests = past(questLogs.use());
+
+  function nameOf(day: number) {
+    const now = new Date();
+    const date = w.day(day);
+    if (day === today) return t('past.today', { date });
+    return day === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime() ? t('past.yesterday', { date }) : date;
+  }
+  const monthOf = (day: number) => `${w.calendar.months[new Date(day).getMonth()]} ${new Date(day).getFullYear()}`;
 
   let days: DayRow[] | null = null; // null until the browser has read them
   let line = '';
   if (kind === 'food' && food) {
-    days = foodDays(food);
-    line = summary.food(food, days.length);
+    days = foodDays(w, food, (log, item) => setRemoved({ text: t('do.removed', { name: name(log.items[item].name) }), undo: removeFood(log, item) }));
+    line = summary.food(w, food, days.length);
   } else if (kind === 'workouts' && workouts) {
-    days = workoutDays(workouts);
-    line = summary.workouts(workouts);
+    days = workoutDays(w, workouts, (log) => {
+      workoutLogs.remove(log.id);
+      setRemoved({ text: t('do.removed', { name: name(log.title) }), undo: () => workoutLogs.save(log) });
+    });
+    line = summary.workouts(w, workouts);
   } else if (kind === 'quests' && quests) {
-    days = questDays(quests);
-    line = summary.quests(quests, days.length);
+    days = questDays(w, quests);
+    line = summary.quests(w, quests, days.length);
   }
+
+  if (!days?.length && !removed) return null;
 
   const months = new Map<string, DayRow[]>();
   for (const d of days?.slice(0, shown) ?? []) months.set(monthOf(d.day), [...(months.get(monthOf(d.day)) ?? []), d]);
 
   return (
     <section id="past" className={s.past} aria-labelledby="past-title">
-      <h2 id="past-title">{title}</h2>
-      {days && <p className={s.line}>{days.length ? line : empty}</p>}
+      <h2 id="past-title">{t(`past.${kind}`)}</h2>
+      {!!days?.length && <p className={s.line}>{line}</p>}
+      <p role="status" className={removed ? s.removed : undefined}>
+        {removed && <>{removed.text} <button type="button" className={ui.link} onClick={() => { removed.undo(); setRemoved(null); }}>{t('do.undo')}</button></>}
+      </p>
       {[...months].map(([month, list]) => (
         <section key={month} className={s.month}>
           <h3>{month}</h3>
@@ -68,8 +78,8 @@ export function History({ kind }: { kind: keyof typeof WORDS }) {
           ))}
         </section>
       ))}
-      {days && days.length > shown && <button type="button" className={`${ui.btn} ${ui.small} ${s.older}`} onClick={() => setShown(shown + PAGE)}>Show older days</button>}
-      {days && days.length > 0 && <p className={s.where}>{signedIn ? 'Saved to your account.' : 'Kept in this browser only, so it won’t show on your other devices.'}</p>}
+      {days && days.length > shown && <button type="button" className={`${ui.btn} ${ui.small} ${s.older}`} onClick={() => setShown(shown + PAGE)}>{t('past.older')}</button>}
+      {!signedIn && !!days?.length && <p className={s.where}>{t('past.here')}</p>}
     </section>
   );
 }

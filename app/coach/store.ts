@@ -67,4 +67,4 @@ export function storeOpen(id: number | null) {
   } catch { /* Not allowed. */ }
 }
 
-export const titleOf = (chat: Chat) => chat.messages.find((m) => m.from === 'me')?.text ?? 'Chat';
+export const titleOf = (chat: Chat) => chat.messages.find((m) => m.from === 'me')?.text ?? '';

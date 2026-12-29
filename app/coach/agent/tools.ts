@@ -2,15 +2,18 @@ import { tool, type ToolRuntime } from 'langchain';
 import { z } from 'zod';
 import type { Food } from '../../food/foods';
 import { loadFoods } from '../../food/loadFoods';
-import { LANG_IDS, type LangId, type Meal, type MealItem } from '../data';
-import { Person } from './person';
+import { aboutSchema, type About } from '../aboutSchema';
+import { LANG_IDS, type LangId } from '../../words/languages';
+import type { Meal, MealItem } from '../data';
 import { Sandbox } from './sandbox';
 
-/* What the coach can look up and do. The food list and everything about the person come from Supabase. */
+/* What the coach can look up and do. The food list comes from Supabase. What the person did comes with each message, from
+   the browser: see `../about.ts`. */
 
-/** What the agent is told about each message besides the chat: who is asking, and the machine its commands run on. */
-export const contextSchema = z.object({ lang: z.enum(LANG_IDS), person: z.instanceof(Person), sandbox: z.instanceof(Sandbox) });
-type Runtime = ToolRuntime<unknown, typeof contextSchema>;
+/** What the agent is told about each message besides the chat, and the machine its commands run on. */
+export const contextSchema = z.object({ lang: z.enum(LANG_IDS), about: aboutSchema, sandbox: z.instanceof(Sandbox) });
+
+type Run = ToolRuntime<unknown, typeof contextSchema>;
 
 const facts = (f: Food, lang: LangId) => ({
   id: f.id, name: f.name, ...(lang !== 'en' && { also_written: f.names[lang] }), portion: f.portion, kcal: f.kcal, protein_g: f.protein, carbs_g: f.carbs, fat_g: f.fat,
@@ -18,7 +21,7 @@ const facts = (f: Food, lang: LangId) => ({
 });
 
 const findFoods = tool(
-  async ({ names }, runtime: Runtime) => {
+  async ({ names }, runtime: Run) => {
     const list = await loadFoods();
     return JSON.stringify(names.map((name) => {
       const hits = list.search(name);
@@ -35,6 +38,9 @@ const findFoods = tool(
   },
 );
 
+const MOST_PORTIONS = 12;
+const MOST_GRAMS = 2000;
+
 /** Portions counted in these show as "2 bowls" on the card. Others show as "× 2". */
 const UNITS: Record<string, NonNullable<MealItem['unit']>> = {
   bowl: { one: 'bowl', many: 'bowls' },
@@ -44,23 +50,46 @@ const UNITS: Record<string, NonNullable<MealItem['unit']>> = {
   slice: { one: 'slice', many: 'slices' },
 };
 
-function mealItem(f: Food, portions: number): MealItem {
+/** What one portion weighs, with the water in it. */
+const gramsOf = ({ source }: Food) => Object.values(source.grams).reduce((sum, g) => sum + g, source.water ?? 0);
+
+type Eaten = { portions: number } | { grams: number };
+const inGrams = (f: Food, eaten: Eaten) => ('grams' in eaten ? eaten.grams : eaten.portions * gramsOf(f));
+
+/** The same food said twice. */
+const both = (f: Food, a: Eaten, b: Eaten): Eaten =>
+  ('portions' in a && 'portions' in b ? { portions: a.portions + b.portions } : { grams: inGrams(f, a) + inGrams(f, b) });
+
+/** What is in one portion, or in one of `parts` of it. */
+const each = (f: Food, parts = 1) => ({ kcal: f.kcal / parts, protein: f.protein / parts, carbs: f.carbs / parts, fat: f.fat / parts });
+
+function mealItem(f: Food, eaten: Eaten, lang: LangId): MealItem {
+  const names = { name: f.name, ...(lang !== 'en' && { localName: f.names[lang][0] }) };
+  if ('grams' in eaten) {
+    const amount = Math.max(1, Math.min(MOST_GRAMS, Math.round(eaten.grams)));
+    return { id: f.id, ...names, ...each(f, gramsOf(f)), amount, step: 10, most: MOST_GRAMS, unit: { one: 'g', many: 'g' } };
+  }
   const unit = UNITS[/^1 (\w+)/.exec(f.portion)?.[1] ?? ''];
   // The card shows whole and half portions only.
-  const amount = Math.max(0.5, Math.round(portions * 2) / 2);
-  return { id: f.id, name: f.name, kcal: f.kcal, amount, step: unit ? 0.5 : 1, ...(unit && { unit }) };
+  const amount = Math.max(0.5, Math.min(MOST_PORTIONS, Math.round(eaten.portions * 2) / 2));
+  return { id: f.id, ...names, ...each(f), amount, step: unit ? 0.5 : 1, ...(unit && { unit }) };
 }
 
 const proposeMeal = tool(
-  async ({ meal, items }) => {
+  async ({ meal, items }, runtime: Run) => {
     const list = await loadFoods();
-    const portions = new Map<string, number>();
-    for (const { id, portions: n } of items) portions.set(id, Math.min(12, (portions.get(id) ?? 0) + n));
-    const unknown = [...portions.keys()].filter((id) => !list.get(id));
+    const unknown = [...new Set(items.map((i) => i.id))].filter((id) => !list.get(id));
     if (unknown.length) return [`No food has the id ${unknown.join(', ')}. Get ids from find_foods. No card was shown.`, undefined];
 
-    const card: Meal = { name: meal, items: [...portions].map(([id, n]) => mealItem(list.get(id)!, n)) };
-    const lines = card.items.map((i) => ({ name: i.name, portions: i.amount, kcal: Math.round(i.kcal * i.amount) }));
+    const eaten = new Map<Food, Eaten>();
+    for (const { id, grams, portions } of items) {
+      const f = list.get(id)!;
+      const now: Eaten = grams ? { grams } : { portions: portions ?? 1 };
+      const before = eaten.get(f);
+      eaten.set(f, before ? both(f, before, now) : now);
+    }
+    const card: Meal = { name: meal, items: [...eaten].map(([f, e]) => mealItem(f, e, runtime.context.lang)) };
+    const lines = card.items.map((i) => ({ name: i.name, [i.unit?.one === 'g' ? 'grams' : 'portions']: i.amount, kcal: Math.round(i.kcal * i.amount) }));
     const total = lines.reduce((sum, line) => sum + line.kcal, 0);
     return [JSON.stringify({ shown: 'The card is under your reply. It is not logged until they press the button.', items: lines, total_kcal: total }), card];
   },
@@ -71,77 +100,52 @@ const proposeMeal = tool(
       meal: z.enum(['Breakfast', 'Lunch', 'Snack', 'Dinner']),
       items: z.array(z.object({
         id: z.string().describe('The food\'s id from find_foods'),
-        portions: z.number().positive().max(12).describe('How many of the portion find_foods gives, in halves. If a portion is "4 pieces", 2 pieces are 0.5. 1 if they did not say.'),
+        grams: z.number().positive().max(MOST_GRAMS).optional().describe('Only if they gave a weight, or ml for a drink: the number they said. "100 g of rice" is 100. Leave portions out then.'),
+        portions: z.number().positive().max(MOST_PORTIONS).optional().describe('Otherwise, how many of the portion find_foods gives, in halves. If a portion is "4 pieces", 2 pieces are 0.5. 1 if they did not say.'),
       })).min(1).max(12),
     }),
     responseFormat: 'content_and_artifact',
   },
 );
 
-/** Reads something about the person. If the database can't be reached the coach says so, and never fills in for it. */
-async function look(what: string, runtime: Runtime, read: () => Promise<unknown>) {
-  try {
-    return JSON.stringify(await read());
-  } catch (error) {
-    if (runtime.signal?.aborted) throw error;
-    console.warn(`Coach: could not read the ${what}.`, error instanceof Error ? error.message : error);
-    return `The ${what} could not be read right now. Tell them so, and do not guess any of it.`;
-  }
-}
-
 const getProfile = tool(
-  (_, runtime: Runtime) => look('profile', runtime, () => runtime.context.person.profile()),
+  (_, runtime: Run) => JSON.stringify(runtime.context.about.profile),
   {
     name: 'get_profile',
-    description: 'The person\'s name, goals, experience, injuries and the weight unit they use. Use it before you suggest exercises or a plan.',
+    description: 'The person\'s name, goals, experience and injuries, and what they like to do. Use it before you suggest exercises or a plan.',
     schema: z.object({}),
   },
 );
 
-/** Enough for a chat. Bash gets all of them. */
-const RECENT_WORKOUTS = 6;
-
 const getTraining = tool(
-  (_, runtime: Runtime) => look('training', runtime, async () => {
-    const { workouts, progress, ...rest } = await runtime.context.person.training();
-    return {
-      ...rest,
-      workouts_in_that_time: workouts.length,
-      latest_workouts: workouts.length ? workouts.slice(0, RECENT_WORKOUTS) : 'None logged',
-      lifts_fastest_gain_first: progress.length ? progress : 'No lift was logged in two workouts yet, so there is no progress to compare',
-      weekly_plan: 'The app does not save one yet',
-    };
-  }),
+  (_, runtime: Run) => JSON.stringify(runtime.context.about.training),
   {
     name: 'get_training',
-    description: 'Today\'s date, the workouts the person logged lately with every set, newest first, and how the best set of each lift has moved. Weights are in kg. Compare lifts by gain_percent, which counts both weight and reps. There is no saved weekly plan: if they ask what to train, suggest something from what they did last and their profile, and say it is a suggestion.',
+    description: 'Which workout comes next, the exercises in each workout with last time\'s weights and reps, the workouts of the last four weeks, and how their lifts have moved. Compare lifts by gain_percent.',
     schema: z.object({}),
   },
 );
 
 const getFoodToday = tool(
-  (_, runtime: Runtime) => look('food log', runtime, () => runtime.context.person.foodToday()),
+  (_, runtime: Run) => JSON.stringify(runtime.context.about.today),
   {
     name: 'get_food_today',
-    description: 'The meals logged today and the foods in each, with kcal and grams of protein, carbs and fat, the day\'s total, and the water drunk so far.',
+    description: 'The meals logged today and the foods in each, with kcal and grams of protein, carbs and fat, the water drunk so far, and the quests done today.',
     schema: z.object({}),
   },
 );
 
 /** What bash can read. The profile stays out: no sum needs it, and these files go to Daytona. */
-async function files(person: Person) {
-  const [foods, training, today] = await Promise.all([loadFoods(), person.training(), person.foodToday()]);
-  return {
-    'foods.json': JSON.stringify(foods.foods.map((f) => facts(f, 'en'))),
-    'training.json': JSON.stringify(training),
-    'today.json': JSON.stringify(today),
-  };
-}
+const files = async ({ training, today }: About) => ({
+  'foods.json': JSON.stringify((await loadFoods()).foods.map((f) => facts(f, 'en'))),
+  'training.json': JSON.stringify(training),
+  'today.json': JSON.stringify(today),
+});
 
 const bash = tool(
-  async ({ command }, runtime: Runtime) => {
+  async ({ command }, runtime: Run) => {
     try {
-      return await runtime.context.sandbox.run(command, () => files(runtime.context.person));
+      return await runtime.context.sandbox.run(command, () => files(runtime.context.about));
     } catch (error) {
       if (runtime.signal?.aborted) throw error;
       console.warn('Coach: bash failed.', error instanceof Error ? error.message : error);
@@ -153,8 +157,8 @@ const bash = tool(
     description: `Run a bash command on a small Linux machine with python3 and no internet. Use it for sums, comparisons and rankings the other tools do not already answer, such as the foods with the most protein per kcal. Do not use it for what another tool gives directly. The person does not see commands or files, so do not mention them.
 The current folder has:
 - foods.json: every food in the list, as [{id, name, portion, kcal, protein_g, carbs_g, fat_g, estimate?}]. Numbers are for one portion.
-- training.json: every workout of the last 12 weeks, newest first, as {today, looked_back_days, workouts: [{date, title, minutes, lifted_kg, exercises: [{name, sets: [{kg?, reps?, seconds?, meters?, type?}]}]}], progress}
-- today.json: what get_food_today gives, as {date, meals, day_so_far?, water_litres, water_goal_litres}`,
+- training.json: what get_training gives, as {next_workout, trained_today, workouts: [{name, minutes, sets, exercises}], done_in_the_last_4_weeks, lifts_fastest_gain_first}
+- today.json: what get_food_today gives, as {kcal, meals, water_litres, water_goal_litres, quests_done}`,
     schema: z.object({ command: z.string().trim().min(1).max(8000).describe('For example: python3 -c "import json; print(len(json.load(open(\'foods.json\'))))"') }),
   },
 );

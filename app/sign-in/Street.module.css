@@ -1,0 +1,41 @@
+/* --w is how wide the 1440 unit street is drawn. The walker stands 55% of the way along it.
+   --shift lines the street up in the window, and --walk is the distance from off the left edge to the walker's place. */
+.street {
+  --w: 1440px;
+  --shift: .5;
+  --walk: calc(50vw + var(--w) * (.59 - var(--shift)));
+  --time: 2.6s;
+  position: relative; flex: none; width: 100%; height: calc(var(--w) * 290 / 1440);
+  margin-top: auto; margin-bottom: env(safe-area-inset-bottom); overflow: clip;
+}
+.layer { position: absolute; top: 0; left: calc(50% - var(--w) * var(--shift)); width: var(--w); height: 100%; }
+
+/* The two copies overlap by a pixel so that no gap shows between them. */
+.colour { clip-path: inset(0 45% 0 -100vw); }
+.outline { clip-path: inset(0 -100vw 0 calc(55% - 1px)); }
+
+/* Tall tablets have room for a bigger street. It is cropped, not shrunk, when the window is narrower than it. */
+@media (min-width: 768px) and (max-width: 1239px) {
+  .street { --w: clamp(1440px, 160svh, 1900px); }
+}
+@media (max-width: 767px) {
+  .street { --w: 1080px; --shift: .55; --time: 1.8s; margin-top: 28px; }
+}
+
+/* The walk. Without it, or with reduced motion, the rules above are the finished picture. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .walker, .colour, .outline { animation: var(--time) cubic-bezier(.35, .35, .7, 1) both paused; }
+  .walker { animation-name: walk; }
+  .colour { animation-name: colour; }
+  .outline { animation-name: outline; }
+  .backLeg, .frontLeg, .backArm, .frontArm { animation: swing calc(var(--time) / 12) ease-in-out 12 alternate paused; }
+  .backLeg { --swing: -34deg; }
+  .frontLeg { --swing: 34deg; }
+  .backArm { --swing: 16deg; }
+  .frontArm { --swing: -16deg; }
+  .walking :is(.walker, .colour, .outline, .backLeg, .frontLeg, .backArm, .frontArm) { animation-play-state: running; }
+}
+@keyframes walk { from { transform: translateX(calc(var(--walk) * -1)); } }
+@keyframes colour { from { clip-path: inset(0 calc(45% + var(--walk)) 0 -100vw); } }
+@keyframes outline { from { clip-path: inset(0 -100vw 0 calc(55% - 1px - var(--walk))); } }
+@keyframes swing { to { transform: rotate(var(--swing)); } }

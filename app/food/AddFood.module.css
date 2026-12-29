@@ -39,8 +39,8 @@
 .plain input { width: 104px; height: 48px; padding: 3px 14px 0; border-radius: 13px; }
 .plain .link { margin-left: 8px; }
 
-/* Two narrow columns: the log button takes its own line. */
-@media (min-width: 1024px) and (max-width: 1279px) { .log, .log button { width: 100%; } }
+/* Beside the plate, its bowls are the meal picker. */
+@media (min-width: 1024px) { .to .pick { display: none; } .log, .log button { width: 100%; } }
 
 @media (max-width: 767px) {
   .food { min-height: 76px; grid-template: 'name name step' auto 'kcal portion step' auto / auto 1fr auto; column-gap: 8px; }
@@ -54,6 +54,9 @@
   .to { display: contents; }
   .choose .pick { margin-top: 18px; flex-wrap: nowrap; gap: 6px; }
   .choose .pick button { flex: 1 1 auto; min-height: 46px; padding: 9px 4px 7px; font-size: 17px; }
+  /* Two rows of two where four names do not fit in one. */
+  .choose .pick:is(:lang(ta), :lang(ml), :lang(kn), :lang(or), :lang(bn)) { flex-wrap: wrap; }
+  .choose .pick:is(:lang(ta), :lang(ml), :lang(kn), :lang(or), :lang(bn)) button { flex-basis: 40%; }
   .more { margin-top: 14px; flex-direction: column; align-items: flex-start; gap: 0; }
   .more .link, .plain .link { margin: 0; }
   .plain { margin-top: 6px; }

@@ -2,31 +2,32 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useMe } from '../account/profile';
+import { useDay } from '../quests/useDay';
+import { useDailyQuests } from '../quests/useDailyQuests';
+import type { LangId } from '../words/languages';
+import { useWords } from '../words/Words';
+import { aboutMe } from './about';
+import type { About } from './aboutSchema';
 import { Asks } from './Asks';
 import { ChatBar } from './ChatBar';
 import { ChatLog } from './ChatLog';
 import { Composer } from './Composer';
-import { Latest } from './Latest';
-import { Stage } from './Stage';
-import type { Mood } from './Figure';
 import { useChats } from './useChats';
 import { useKeyboardInset } from './useKeyboardInset';
-import { useLanguage } from './useLanguage';
 import { useSpeech } from './useSpeech';
-import { languageOf, type LangId, type Message } from './data';
+import { languageOf, type Message } from './data';
 import s from './Coach.module.css';
 
 /** The last messages, as many as the coach gets to see. */
 const REMEMBERED = 20;
-const CHEER = 2200;
-const FAILED = 'I could not answer that. Please send it again.';
 
-async function askCoach(chat: Message[], lang: LangId, signal: AbortSignal): Promise<Pick<Message, 'text' | 'meal'>> {
+async function askCoach(chat: Message[], lang: LangId, about: About, signal: AbortSignal): Promise<Pick<Message, 'text' | 'meal'>> {
   const turns = chat.filter((m) => !m.failed).slice(-REMEMBERED).map(({ from, text }) => ({ from, text }));
   const response = await fetch('/api/coach', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lang, turns }),
+    body: JSON.stringify({ lang, turns, about }),
     signal,
   });
   if (!response.ok) throw new Error(`The coach answered ${response.status}`);
@@ -48,12 +49,11 @@ export function Coach() {
   const [waiting, setWaiting] = useState<number[]>([]);
   const [draft, setDraft] = useState('');
   const [status, setStatus] = useState('');
-  const [listening, setListening] = useState(false);
   /** Working out what they said into the mic. */
   const [hearing, setHearing] = useState(false);
-  /** Goes up with each thing worth a cheer, and back to 0 when the coach has calmed down. */
-  const [cheers, setCheers] = useState(0);
-  const lang = useLanguage();
+  const { t, lang } = useWords();
+  const me = useMe();
+  const plan = useDailyQuests(useDay()?.today);
 
   const page = useRef<HTMLElement>(null);
   const probe = useRef<HTMLElement>(null);
@@ -70,30 +70,23 @@ export function Coach() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    if (!cheers) return;
-    const timer = window.setTimeout(() => setCheers(0), CHEER);
-    return () => window.clearTimeout(timer);
-  }, [cheers]);
-  const cheer = () => setCheers((n) => n + 1);
-
   const messages = chats.find((c) => c.id === open)?.messages ?? [];
   const busy = open !== null && waiting.includes(open);
 
   /** Gets a reply to the last message of a chat. It lands in that chat, even if another one is open by then. */
-  async function answer(id: number, lang: LangId, aloud = false) {
+  async function answer(id: number, asks: LangId, aloud = false) {
     if (asking.current.has(id)) return;
     const asked = new AbortController();
     const signal = AbortSignal.any([asked.signal, leaving.current!.signal]);
     asking.current.set(id, asked);
     setWaiting((list) => [...list, id]);
     try {
-      const said = await askCoach(store.find(id)!.messages, lang, signal);
+      const said = await askCoach(store.find(id)!.messages, asks, aboutMe(me, plan), signal);
       if (signal.aborted) return;
-      const reply = store.add(id, { from: 'coach', lang, ...said });
+      const reply = store.add(id, { from: 'coach', lang: asks, ...said });
       if (aloud && store.isOpen(id)) play(reply);
     } catch {
-      if (!signal.aborted) store.add(id, { from: 'coach', lang: 'en', text: FAILED, failed: true });
+      if (!signal.aborted) store.add(id, { from: 'coach', lang, text: t('coach.failed'), failed: true });
     } finally {
       asking.current.delete(id);
       setWaiting((list) => list.filter((other) => other !== id));
@@ -133,7 +126,7 @@ export function Coach() {
   function stopAnswer() {
     if (open === null) return;
     asking.current.get(open)?.abort();
-    setStatus('Stopped');
+    setStatus(t('coach.stopped'));
   }
 
   function goTo(id: number | null) {
@@ -152,24 +145,19 @@ export function Coach() {
     store.remove(id);
   }
 
-  const mood: Mood = listening ? 'listening' : cheers ? 'cheering' : busy || hearing ? 'thinking' : playing !== null ? 'talking' : 'ready';
-
   return (
     <main ref={page} className={s.page}>
-      <div className={s.side}>
-        <Stage mood={mood} missed={messages.at(-1)?.failed === true} lang={lang} />
-        <Latest />
-      </div>
       <div className={s.chat}>
+        {open !== null && <h1 className={s.srOnly}>{t('coach.yours')}</h1>}
         <ChatBar chats={chats} open={open} onNew={() => goTo(null)} onOpen={goTo} onDelete={remove} onRestore={store.restore} />
-        {!loaded ? <div className={s.loading} /> : open === null ? <Asks busy={hearing} onAsk={(text) => send(null, text, lang)} /> : (
+        {!loaded ? <div className={s.loading} /> : open === null ? <Asks name={me && me !== 'failed' ? me.name : ''} busy={hearing} onAsk={(text) => send(null, text, lang)} /> : (
           <ChatLog
             key={open} messages={messages} waiting={busy} playing={playing} onPlay={play} onStop={stop}
             onMeal={(id, meal) => store.change(open, (list) => list.map((m) => (m.id === id ? { ...m, meal } : m)), false)}
-            onLogged={cheer} onRetry={retry} onStatus={setStatus}
+            onRetry={retry} onStatus={setStatus}
           />
         )}
-        <Composer ref={input} draft={draft} onDraft={setDraft} onSend={sendDraft} onTalk={mute} onListening={setListening} onSpoken={sendSpoken} onStatus={setStatus} lang={lang} busy={busy} onStop={stopAnswer} />
+        <Composer ref={input} draft={draft} onDraft={setDraft} onSend={sendDraft} onTalk={mute} onSpoken={sendSpoken} onStatus={setStatus} busy={busy} onStop={stopAnswer} />
       </div>
       <i ref={probe} className={s.probe} aria-hidden="true" />
       <p className={s.srOnly} role="status">{status}</p>

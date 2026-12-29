@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
-import { createClient } from '../../lib/supabase/server';
+import { Nav } from '../nav/Nav';
 import { Profile } from './Profile';
+import { titled } from '../words/server';
 
-export const metadata: Metadata = { title: 'Profile' };
+export const generateMetadata = titled('nav.profile');
 
-export default async function ProfilePage() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return <Profile email={data?.claims.email ?? ''} />;
+export default function ProfilePage() {
+  return (
+    <>
+      <Nav profile />
+      <Profile />
+    </>
+  );
 }

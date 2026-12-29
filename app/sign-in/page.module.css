@@ -1,0 +1,40 @@
+/* The street sits on the bottom edge of the window; the words and the form share the space above it. */
+.sheet { min-height: 100svh; display: flex; flex-direction: column; }
+
+.top { width: 100%; max-width: 1440px; height: 80px; margin: 0 auto; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; }
+.name { font-size: 26px; font-stretch: 125%; font-weight: 800; line-height: 1.02; letter-spacing: -.01em; }
+
+/* On windows taller than the design, some of the spare height goes above the words. */
+.main {
+  width: 100%; max-width: 1440px; margin: 0 auto; padding: max(48px, 48px + (100svh - 900px) * .35) 48px 16px;
+  display: grid; grid-template: 'pitch form' auto 'actions form' 1fr / 1fr 464px; column-gap: 48px;
+}
+.pitch { grid-area: pitch; }
+.language { width: auto; }
+.pitch h1 { font-size: 88px; text-wrap: balance; }
+.pitch p { max-width: 560px; text-wrap: pretty; margin-top: 26px; font-size: 24px; line-height: 1.35; }
+.form { grid-area: form; }
+.actions { grid-area: actions; align-self: start; margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+
+/* On short windows the street comes straight after the words, so leave it some air. */
+@media (max-height: 820px) {
+  .main { padding-bottom: 32px; }
+}
+
+@media (max-width: 1239px) {
+  .top { padding: 0 32px; }
+  .main { padding-inline: 32px; padding-bottom: 32px; grid-template-columns: 1fr min(464px, 46%); }
+  .pitch h1 { font-size: clamp(60px, 7.6vw, 88px); }
+  .pitch p { font-size: 22px; }
+}
+
+@media (max-width: 767px) {
+  .top { height: 60px; padding: 0 20px; }
+  .name { font-size: 22px; }
+  .main { padding: 16px 20px 0; grid-template: 'pitch' 'form' 'actions' / 1fr; }
+  .pitch h1 { font-size: clamp(52px, 15.4vw, 72px); }
+  :root:not(:lang(en)) .pitch h1 { font-size: min(12vw, 56px); }
+  .pitch p { margin-top: 14px; font-size: 18px; line-height: 1.4; }
+  .form { margin-top: 28px; }
+  .actions { margin-top: 28px; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
+}

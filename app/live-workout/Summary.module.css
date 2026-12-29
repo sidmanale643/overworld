@@ -1,0 +1,47 @@
+.top { max-width: 1440px; height: 80px; margin: 0 auto; padding: 0 48px; display: flex; align-items: center; font-size: 26px; font-weight: 800; font-stretch: 125%; line-height: 1.02; letter-spacing: -.01em; }
+.main { width: 100%; }
+.title { max-width: 1440px; margin: 0 auto; padding: 24px 48px 0; }
+.title h1 { font-size: 76px; outline: none; }
+.title p { margin-top: 10px; font-size: 22px; }
+.foot { max-width: 1440px; margin: 48px auto 0; padding: 0 48px 44px; display: grid; grid-template-columns: minmax(0, 780fr) minmax(0, 464fr); column-gap: clamp(40px, 7vw, 100px); row-gap: 44px; align-items: start; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px clamp(32px, 3.6vw, 52px); }
+.stats dt { font-size: 20px; color: var(--soft); }
+.stats dd { font-size: clamp(44px, 3.6vw, 52px); font-weight: 800; font-stretch: 125%; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; }
+.stats small { font-size: 24px; font-weight: 700; font-stretch: 100%; letter-spacing: 0; }
+.records h2 { font-size: 28px; line-height: 1.15; }
+.records ul { margin-top: 10px; }
+.records li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; font-size: 20px; }
+.records span { white-space: nowrap; }
+.actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 32px; font-size: 20px; }
+.today { height: 72px; padding: 4px 40px 0; font-size: 24px; border-radius: 20px; }
+
+@media (max-width: 1239px) {
+  .top { padding: 0 32px; }
+  .title { padding: 16px 32px 0; }
+  .foot { padding: 0 32px 40px; }
+}
+@media (max-width: 1023px) {
+  .foot { grid-template-columns: minmax(0, 1fr); }
+  .records { max-width: 464px; }
+}
+@media (max-width: 767px) {
+  .top { height: 60px; padding: 0 20px; font-size: 22px; }
+  .main { min-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
+  .title { width: 100%; padding: 8px 20px 0; }
+  .title h1 { font-size: clamp(32px, 9.8vw, 44px); }
+  .title p { margin-top: 6px; font-size: 18px; }
+  .foot { flex: 1; width: 100%; margin-top: 24px; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
+  .stats { gap: 14px 28px; }
+  .stats div:first-child { width: 100%; }
+  .stats dt { font-size: 17px; }
+  .stats dd { font-size: 36px; }
+  .stats div:first-child dd { font-size: 60px; }
+  .stats small { font-size: 20px; }
+  .records { max-width: none; }
+  .records h2 { font-size: 22px; }
+  .records ul { margin-top: 6px; }
+  .records li { font-size: 17px; }
+  .actions { margin-top: auto; flex-direction: column; align-items: stretch; gap: 8px; }
+  .actions button { min-height: 44px; }
+  .today { height: 64px; font-size: 22px; border-radius: 16px; }
+}

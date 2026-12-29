@@ -1,52 +1,65 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useAccount } from '../account/session';
+import { deleteAll } from '../account/sync';
 import { signOut } from '../sign-in/actions';
+import { useWords } from '../words/Words';
 import s from './profile.module.css';
 import ui from './ui.module.css';
 
-/** `email` is who is signed in. */
-export function Account({ email }: { email: string }) {
-  const [confirmed, setConfirmed] = useState(false);
+type State = 'asking' | 'deleting' | 'failed' | 'deleted';
+
+export function Account({ onDeleted }: { onDeleted: () => void }) {
+  const { t } = useWords();
+  const account = useAccount();
+  const [state, setState] = useState<State>('asking');
   const dialog = useRef<HTMLDialogElement>(null);
-  const note = useRef<HTMLParagraphElement>(null);
   const close = () => dialog.current?.close();
 
   function open() {
-    setConfirmed(false);
+    setState('asking');
     dialog.current?.showModal();
   }
-
-  function confirm() {
-    close();
-    flushSync(() => setConfirmed(true));
-    note.current?.scrollIntoView({ block: 'nearest' });
+  async function confirm() {
+    setState('deleting');
+    setState((await deleteAll()) ? 'deleted' : 'failed');
   }
 
   return (
     <section>
-      <h2 className={s.hidden}>Account</h2>
+      <h2 className={s.hidden}>{t('account.title')}</h2>
       <div className={s.account}>
         <div>
-          <b>{email}</b>
+          <b>{account ? account.email : t('account.none')}</b>
+          {!account && <p className={ui.soft}>{t('account.here')}</p>}
           <button type="button" className={`${ui.link} ${s.delete}`} aria-haspopup="dialog" onClick={open}>
-            Delete my data
+            {t('account.delete')}
           </button>
         </div>
-        <form action={signOut}>
-          <button type="submit" className={`${ui.btn} ${ui.small}`}>Sign out</button>
-        </form>
+        {account
+          ? <form action={signOut}><button type="submit" className={`${ui.btn} ${ui.small}`}>{t('account.signOut')}</button></form>
+          : <Link href="/sign-in?next=/profile" className={`${ui.btn} ${ui.small}`}>{t('account.signIn')}</Link>}
       </div>
-      <p ref={note} className={s.note} role="status">{confirmed ? 'This is a demo, so nothing was deleted.' : ''}</p>
 
-      <dialog ref={dialog} className={s.dialog} aria-labelledby="delete-title" aria-describedby="delete-text" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <dialog
+        ref={dialog} className={s.dialog} aria-labelledby="delete-title" aria-describedby="delete-text"
+        onClick={(e) => { if (e.target === e.currentTarget) close(); }} onClose={() => { if (state === 'deleted') onDeleted(); }}
+      >
         <div className={s.dialogInner}>
-          <h2 id="delete-title">Delete your data?</h2>
-          <p id="delete-text">Your workouts, your meals and every street you coloured in will be gone for good.</p>
+          <h2 id="delete-title">{t(state === 'deleted' ? 'account.deleted' : 'account.sure')}</h2>
+          <p id="delete-text">
+            {state === 'deleted' ? t('account.again') : `${t('account.gone')}${account ? ` ${t('account.stays')}` : ''}`}
+          </p>
+          {state === 'failed' && <p className={s.error} role="alert">{t('account.notAll')}</p>}
           <div className={s.dialogButtons}>
-            <button type="button" className={`${ui.btn} ${ui.small}`} onClick={close}>Keep my data</button>
-            <button type="button" className={`${ui.btn} ${ui.small} ${ui.go}`} onClick={confirm}>Delete my data</button>
+            {state === 'deleted' ? <button type="button" className={`${ui.btn} ${ui.small} ${ui.go}`} onClick={close}>{t('do.done')}</button> : (
+              <>
+                <button type="button" className={`${ui.btn} ${ui.small}`} disabled={state === 'deleting'} onClick={close}>{t('account.keep')}</button>
+                <button type="button" className={`${ui.btn} ${ui.small} ${ui.go}`} disabled={state === 'deleting'} onClick={confirm}>{t(state === 'deleting' ? 'account.deleting' : 'account.delete')}</button>
+              </>
+            )}
           </div>
         </div>
       </dialog>

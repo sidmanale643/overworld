@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useWords } from '../words/Words';
 import type { Message } from './data';
 
 /** 10 ms of nothing. */
@@ -18,6 +19,7 @@ async function fetchSpeech({ text, lang }: Message): Promise<string> {
 
 /** Reads replies aloud, one at a time. Each is fetched once, the first time it is played. */
 export function useSpeech(onStatus: (text: string) => void) {
+  const { t } = useWords();
   const [playing, setPlaying] = useState<number | null>(null);
   const player = useRef<HTMLAudioElement>(null);
   const wanted = useRef<number | null>(null);
@@ -57,7 +59,7 @@ export function useSpeech(onStatus: (text: string) => void) {
     } catch {
       if (wanted.current !== message.id) return;
       want(null);
-      onStatus('The reply could not be read aloud');
+      onStatus(t('coach.notRead'));
     }
   }
 

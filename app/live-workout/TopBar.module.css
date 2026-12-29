@@ -1,0 +1,16 @@
+.top { width: 100%; max-width: 1440px; height: 80px; margin: 0 auto; padding: 0 48px; display: flex; align-items: center; gap: 32px; font-size: 20px; white-space: nowrap; }
+.back { flex: none; }
+.workout { font-size: 24px; }
+.stats { display: flex; gap: 32px; color: var(--soft); }
+.finish { margin-left: auto; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 1239px) { .top { padding: 0 32px; } }
+@media (max-width: 767px) {
+  .top { height: 64px; padding: 0 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-content: center; align-items: center; }
+  .back.back { grid-row: 1 / 3; width: 44px; height: 44px; }
+  .workout { font-size: 20px; line-height: 1.2; }
+  .stats { grid-area: 2 / 2; gap: 12px; font-size: 16px; line-height: 1.3; }
+  .finish { grid-area: 1 / 3 / 3 / 4; height: 44px; padding: 2px 14px 0; font-size: 17px; }
+}
+@media (max-width: 389px) { .word { display: none; } }
