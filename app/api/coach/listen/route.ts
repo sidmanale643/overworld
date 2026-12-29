@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LARGEST_RECORDING, listen } from '../../../coach/agent/voice';
-import { LANG_IDS } from '../../../coach/data';
+import { LANG_IDS } from '../../../words/languages';
 
 export const maxDuration = 30;
 

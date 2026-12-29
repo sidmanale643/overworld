@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
 import { Coach } from './Coach';
-import { Nav } from './Nav';
+import { Nav } from '../nav/Nav';
+import { titled } from '../words/server';
 
-export const metadata: Metadata = { title: 'Coach' };
+export const generateMetadata = titled('nav.coach');
 
 export default function CoachPage() {
   return (

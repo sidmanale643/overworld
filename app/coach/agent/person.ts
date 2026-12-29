@@ -3,7 +3,7 @@ import type { Database } from '../../../lib/supabase/database.types';
 import { readExercises, volumeKg, workingSets } from '../../../lib/training/logs';
 import type { LoggedExercise } from '../../../lib/training/types';
 import { addDays, dateText, dayOf, isTimeZone } from '../../../lib/training/weeks';
-import { GLASS_LITRES, GLASSES } from '../../food/data';
+import { GLASS_LITRES, GLASSES } from '../../quests/goals';
 
 /* What the coach knows about the signed-in person, read from their account in Supabase. Nothing here is made up: what
    they have not logged or filled in is said to be missing. */

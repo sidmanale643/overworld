@@ -1,4 +1,4 @@
-import { type LangId } from '../data';
+import type { LangId } from '../../words/languages';
 import { sarvamKey } from './model';
 
 /* The coach's ears and voice: Dictate turns a recording into text, and Bulbul reads a reply aloud. */

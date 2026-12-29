@@ -1,23 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
+import type { Key } from '../words/dictionary';
+import { language } from '../words/languages';
+import { useWords } from '../words/Words';
 import { Icon } from './icons';
 import { useRecorder } from './useRecorder';
-import { language, type LangId } from './data';
 import s from './Composer.module.css';
 
 const HINTS = {
-  short: 'Keep holding while you talk',
-  ready: 'Now hold the mic and talk',
-  blocked: 'Allow the mic for this page first',
-  nothing: 'I did not hear any words',
-  failed: 'That did not work. Try again',
-};
+  short: 'coach.keepHolding',
+  ready: 'coach.holdNow',
+  blocked: 'coach.allowMic',
+  nothing: 'coach.noWords',
+  failed: 'coach.micFailed',
+} as const satisfies Record<string, Key>;
 const HINT_STAYS = 3500;
 
 const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
 
-export function Composer({ ref, draft, onDraft, onSend, onTalk, onListening, onSpoken, onStatus, lang, busy, onStop }: {
+export function Composer({ ref, draft, onDraft, onSend, onTalk, onSpoken, onStatus, busy, onStop }: {
   ref: Ref<HTMLInputElement>;
   draft: string;
   onDraft: (text: string) => void;
@@ -25,22 +27,20 @@ export function Composer({ ref, draft, onDraft, onSend, onTalk, onListening, onS
   /** They pressed the mic, or let go of it. */
   onTalk: (talking: boolean) => void;
   /** The mic started or stopped recording. */
-  onListening: (listening: boolean) => void;
   /** Turns a recording into a message. False if there were no words in it. */
   onSpoken: (recording: Blob) => Promise<boolean>;
   onStatus: (text: string) => void;
-  lang: LangId;
   /** The coach is answering. The round button then stops that. */
   busy: boolean;
   onStop: () => void;
 }) {
+  const { t, lang } = useWords();
+  const spoken = { language: language(lang).own };
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<keyof typeof HINTS | null>(null);
   const byPointer = useRef(false);
   const { listening, ...recorder } = useRecorder({ onRecording: write, onProblem: explain });
   const hasText = draft.trim() !== '';
-
-  useEffect(() => onListening(listening), [listening, onListening]);
 
   useEffect(() => {
     if (!problem) return;
@@ -50,7 +50,7 @@ export function Composer({ ref, draft, onDraft, onSend, onTalk, onListening, onS
 
   function explain(what: keyof typeof HINTS) {
     setProblem(what);
-    onStatus(HINTS[what]);
+    onStatus(t(HINTS[what]));
   }
   async function write(recording: Blob) {
     setWriting(true);
@@ -107,8 +107,8 @@ export function Composer({ ref, draft, onDraft, onSend, onTalk, onListening, onS
     },
   };
 
-  const hint = listening ? null : writing ? <span>Writing down what you said</span> : problem ? <span>{HINTS[problem]}</span> : (
-    <><span className={s.long}>Type a message, or hold the mic and talk</span><span className={s.short}>Type, or hold the mic</span></>
+  const hint = listening ? null : writing ? <span>{t('coach.writing')}</span> : problem ? <span>{t(HINTS[problem])}</span> : (
+    <><span className={s.long}>{t('coach.type')}</span><span className={s.short}>{t('coach.typeShort')}</span></>
   );
 
   return (
@@ -117,7 +117,7 @@ export function Composer({ ref, draft, onDraft, onSend, onTalk, onListening, onS
         <input
           ref={ref}
           className={s.field}
-          aria-label="Message"
+          aria-label={t('coach.message')}
           value={draft}
           onChange={(e) => onDraft(e.target.value)}
           readOnly={listening}
@@ -128,16 +128,16 @@ export function Composer({ ref, draft, onDraft, onSend, onTalk, onListening, onS
         {draft === '' && (
           <div className={s.over} aria-hidden="true">
             {hint}
-            {listening && <><span className={s.bars}><i /><i /><i /><i /><i /></span><span className={s.hearing}>Listening in {language(lang).name}</span></>}
+            {listening && <><span className={s.bars}><i /><i /><i /><i /><i /></span><span className={s.hearing}>{t('coach.listening', spoken)}</span></>}
           </div>
         )}
       </div>
       {busy ? (
-        <button key="round" type="button" className={s.round} aria-label="Stop" onClick={onStop}><Icon name="stop" size={36} /></button>
+        <button key="round" type="button" className={s.round} aria-label={t('do.stop')} onClick={onStop}><Icon name="stop" size={36} /></button>
       ) : hasText ? (
-        <button key="round" type="submit" className={s.round} aria-label="Send" onMouseDown={(e) => e.preventDefault()}><Icon name="send" size={36} /></button>
+        <button key="round" type="submit" className={s.round} aria-label={t('coach.send')} onMouseDown={(e) => e.preventDefault()}><Icon name="send" size={36} /></button>
       ) : (
-        <button key="round" type="button" className={listening ? `${s.round} ${s.live}` : s.round} aria-label={`Hold to talk in ${language(lang).name}`} aria-pressed={listening} onContextMenu={(e) => e.preventDefault()} {...hold}><Icon name="mic" size={36} /></button>
+        <button key="round" type="button" className={listening ? `${s.round} ${s.live}` : s.round} aria-label={t('coach.hold', spoken)} aria-pressed={listening} onContextMenu={(e) => e.preventDefault()} {...hold}><Icon name="mic" size={36} /></button>
       )}
     </form>
   );

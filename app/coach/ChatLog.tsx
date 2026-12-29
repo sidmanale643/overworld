@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Face } from './Figure';
+import { useWords } from '../words/Words';
 import { MealCard } from './MealCard';
 import type { Meal, Message } from './data';
 import s from './ChatLog.module.css';
 import ui from './ui.module.css';
 
-export function ChatLog({ messages, waiting, playing, onPlay, onStop, onMeal, onLogged, onRetry, onStatus }: {
+export function ChatLog({ messages, waiting, playing, onPlay, onStop, onMeal, onRetry, onStatus }: {
   messages: Message[];
   waiting: boolean;
   /** The reply being read aloud. */
@@ -15,11 +15,11 @@ export function ChatLog({ messages, waiting, playing, onPlay, onStop, onMeal, on
   onPlay: (message: Message) => void;
   onStop: () => void;
   onMeal: (id: number, meal: Meal) => void;
-  onLogged: () => void;
   /** Asks the last question again. */
   onRetry: () => void;
   onStatus: (text: string) => void;
 }) {
+  const { t } = useWords();
   const log = useRef<HTMLDivElement>(null);
   const shown = useRef(messages.length);
   const [scrolled, setScrolled] = useState(false);
@@ -47,21 +47,20 @@ export function ChatLog({ messages, waiting, playing, onPlay, onStop, onMeal, on
       ref={log}
       className={scrolled ? `${s.log} ${s.scrolled}` : s.log}
       role="log"
-      aria-label="Chat with your coach"
+      aria-label={t('coach.chat')}
       onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
     >
       {messages.map((m) => (m.from === 'me' ? (
         <p key={m.id} className={s.mine} lang={m.lang}>{m.text}</p>
       ) : (
         <div key={m.id} className={s.reply}>
-          <Face className={s.face} mood={playing === m.id ? 'talking' : 'ready'} />
           <div className={s.says}>
             <p lang={m.lang}>{m.text}</p>
             <button
               type="button"
               className={s.speaker}
               aria-pressed={playing === m.id}
-              aria-label="Play this reply"
+              aria-label={t('coach.play')}
               onClick={() => (playing === m.id ? onStop() : onPlay(m))}
             >
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.100" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -71,16 +70,15 @@ export function ChatLog({ messages, waiting, playing, onPlay, onStop, onMeal, on
               </svg>
             </button>
           </div>
-          {m.meal && <MealCard meal={m.meal} onChange={(meal) => onMeal(m.id, meal)} onLogged={onLogged} onStatus={onStatus} />}
+          {m.meal && <MealCard meal={m.meal} onChange={(meal) => onMeal(m.id, meal)} onStatus={onStatus} />}
         </div>
       )))}
       {waiting && (
         <div className={s.reply} aria-hidden="true">
-          <Face className={s.face} mood="thinking" />
           <div className={`${s.says} ${s.waiting}`}><i /><i /><i /></div>
         </div>
       )}
-      {unanswered && <button type="button" className={`${ui.btn} ${ui.small} ${s.retry} ${last.failed ? '' : s.right}`} onClick={onRetry}>Try again</button>}
+      {unanswered && <button type="button" className={`${ui.btn} ${ui.small} ${s.retry} ${last.failed ? '' : s.right}`} onClick={onRetry}>{t('do.tryAgain')}</button>}
     </div>
   );
 }
