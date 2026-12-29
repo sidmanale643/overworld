@@ -1,53 +1,62 @@
+export type WorkoutId = 'push' | 'pull' | 'leg';
+
 export type Exercise = {
+  id: string;
   name: string;
+  /** For the compact barbell on phones. */
+  short: string;
   sets: number;
-  reps: string;
-  /** Last time: the weight in kg, and the reps in each set. */
-  kg: number;
-  last: number[];
+  /** The reps to aim for in each set. */
+  low: number;
+  high: number;
+  /** Seconds between sets. */
+  rest: number;
+  /** A light weight in kg to begin with, before there is a last time to go by. */
+  first: number;
+  /** How heavy it is next to the others, in kg. It only sets how tall the plates are drawn. */
+  size: number;
 };
 
-export type Workout = {
-  id: 'push' | 'pull' | 'leg';
-  name: string;
-  minutes: number;
-  exercises: Exercise[];
-};
+export type Workout = { id: WorkoutId; name: string; minutes: number; exercises: Exercise[] };
 
-/* The best sets, and the kilos lifted each week, agree with the progress page. */
+const lift = (id: string, name: string, short: string, sets: number, [low, high]: [number, number], rest: number, first: number, size: number): Exercise =>
+  ({ id, name, short, sets, low, high, rest, first, size });
+
+/** In the order they are done: after the last one comes the first again. */
 export const WORKOUTS: Workout[] = [
   {
     id: 'push', name: 'Push', minutes: 55,
     exercises: [
-      { name: 'Barbell bench press', sets: 4, reps: '6–8', kg: 62.5, last: [8, 7, 6, 6] },
-      { name: 'Overhead press', sets: 3, reps: '8–10', kg: 37.5, last: [10, 9, 8] },
-      { name: 'Incline dumbbell press', sets: 3, reps: '8–12', kg: 22, last: [12, 11, 10] },
-      { name: 'Lateral raise', sets: 3, reps: '12–15', kg: 8, last: [15, 14, 13] },
-      { name: 'Triceps pushdown', sets: 3, reps: '10–12', kg: 25, last: [12, 11, 10] },
+      lift('bench', 'Barbell bench press', 'Bench', 4, [6, 8], 150, 20, 62.5),
+      lift('overhead', 'Overhead press', 'Overhead', 3, [8, 10], 120, 20, 37.5),
+      lift('incline', 'Incline dumbbell press', 'Incline', 3, [8, 12], 90, 7.5, 22),
+      lift('lateral', 'Lateral raise', 'Lateral', 3, [12, 15], 60, 5, 8),
+      lift('triceps', 'Triceps pushdown', 'Triceps', 3, [10, 12], 60, 10, 25),
     ],
   },
   {
     id: 'pull', name: 'Pull', minutes: 55,
     exercises: [
-      { name: 'Barbell row', sets: 4, reps: '6–8', kg: 60, last: [8, 8, 7, 6] },
-      { name: 'Lat pulldown', sets: 3, reps: '10–12', kg: 55, last: [12, 11, 10] },
-      { name: 'Seated cable row', sets: 3, reps: '10–12', kg: 50, last: [12, 11, 10] },
-      { name: 'Face pull', sets: 3, reps: '12–15', kg: 15, last: [15, 14, 12] },
-      { name: 'Dumbbell curl', sets: 3, reps: '10–12', kg: 14, last: [12, 11, 10] },
+      lift('row', 'Barbell row', 'Row', 4, [6, 8], 150, 20, 60),
+      lift('pulldown', 'Lat pulldown', 'Pulldown', 3, [10, 12], 90, 25, 55),
+      lift('cable', 'Seated cable row', 'Cable', 3, [10, 12], 90, 20, 50),
+      lift('face', 'Face pull', 'Face', 3, [12, 15], 60, 7.5, 15),
+      lift('curl', 'Dumbbell curl', 'Curl', 3, [10, 12], 60, 5, 14),
     ],
   },
   {
     id: 'leg', name: 'Leg', minutes: 65,
     exercises: [
-      { name: 'Back squat', sets: 4, reps: '6–8', kg: 90, last: [8, 7, 7, 7] },
-      { name: 'Romanian deadlift', sets: 3, reps: '8–10', kg: 80, last: [10, 9, 8] },
-      { name: 'Leg press', sets: 3, reps: '10–12', kg: 140, last: [12, 11, 10] },
-      { name: 'Leg curl', sets: 3, reps: '8–12', kg: 35, last: [11, 10, 9] },
-      { name: 'Standing calf raise', sets: 4, reps: '12–15', kg: 60, last: [15, 14, 13, 12] },
+      lift('squat', 'Back squat', 'Squat', 4, [6, 8], 180, 20, 90),
+      lift('deadlift', 'Romanian deadlift', 'Deadlift', 3, [8, 10], 120, 20, 80),
+      lift('press', 'Leg press', 'Press', 3, [10, 12], 120, 40, 140),
+      lift('legcurl', 'Leg curl', 'Leg curl', 3, [8, 12], 90, 15, 35),
+      lift('calf', 'Standing calf raise', 'Calf', 4, [12, 15], 60, 20, 60),
     ],
   },
 ];
 
+export const titleOf = (w: Workout) => `${w.name} Day`;
 export const setCount = (w: Workout) => w.exercises.reduce((n, e) => n + e.sets, 0);
 
 /* Plate height by weight, as a share of the tallest plate. The heaviest lift in a workout gets the tallest one.
@@ -57,9 +66,9 @@ const HEIGHTS: [weight: number, height: number][] = [
 ];
 
 export function plateHeights(exercises: Exercise[]): number[] {
-  const heaviest = Math.max(...exercises.map((e) => e.kg));
-  return exercises.map(({ kg }) => {
-    const share = kg / heaviest;
+  const heaviest = Math.max(...exercises.map((e) => e.size));
+  return exercises.map(({ size }) => {
+    const share = size / heaviest;
     const i = Math.max(1, HEIGHTS.findIndex(([w]) => share <= w));
     const [w0, h0] = HEIGHTS[i - 1];
     const [w1, h1] = HEIGHTS[i];

@@ -1,14 +1,11 @@
-import { FOODS, type Food, type Nutrition } from './foods';
+import type { MealId as Meal } from '../history/store';
+import { DINNER_KCAL } from '../quests/goals';
+import type { Food, Nutrition } from './foods';
 
-export type Meal = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+export type { Meal };
 
 /** In picker order. `plan` shows in the bowl until the meal is logged. */
-export const MEALS: { id: Meal; label: string; plan?: number }[] = [
-  { id: 'breakfast', label: 'Breakfast' },
-  { id: 'lunch', label: 'Lunch' },
-  { id: 'snack', label: 'Snack' },
-  { id: 'dinner', label: 'Dinner', plan: 650 },
-];
+export const MEALS: { id: Meal; plan?: number }[] = [{ id: 'breakfast' }, { id: 'lunch' }, { id: 'snack' }, { id: 'dinner', plan: DINNER_KCAL }];
 
 /** One line of a meal. Calories added on their own have no portion or count. */
 export type Entry = Nutrition & { name: string; portion?: string; count?: number };
@@ -23,19 +20,9 @@ export function totalOf(entries: Nutrition[]): Nutrition {
   return { kcal: sum('kcal'), protein: sum('protein'), carbs: sum('carbs'), fat: sum('fat') };
 }
 
-const START_BREAKFAST: Record<string, number> = { poha: 1.5, chai: 1 };
-
-export const LOGGED: Record<Meal, Entry[]> = {
-  breakfast: FOODS.filter((f) => START_BREAKFAST[f.id]).map((f) => entryOf(f, START_BREAKFAST[f.id])),
-  lunch: [],
-  snack: [],
-  dinner: [],
-};
-
-export const START_MEAL: Meal = 'dinner';
-export const START_SEARCH = 'dal';
-export const START_PICKS: Record<string, number> = { 'dal-tadka': 1 };
-
-export const GLASSES = 10;
-export const GLASS_LITRES = 0.25;
-export const START_GLASSES = 3;
+/** The meal that this time of day is for. */
+export function mealAt(hour: number): Meal {
+  if (hour < 11) return 'breakfast';
+  if (hour < 16) return 'lunch';
+  return hour < 19 ? 'snack' : 'dinner';
+}

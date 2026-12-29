@@ -1,21 +1,21 @@
-import type { Metadata } from 'next';
 import { History } from '../history/History';
+import { Nav } from '../nav/Nav';
+import { MEALS } from './data';
 import { FoodDay } from './FoodDay';
 import { loadFoods } from './loadFoods';
-import { Nav } from './Nav';
+import { currentLanguage, titled } from '../words/server';
+import { MoreNames } from '../words/Words';
 
-export const metadata: Metadata = { title: 'Food and water' };
+export const generateMetadata = titled('food.title');
 
-/** In seconds: how often the page looks for changes to the foods in the database. */
-export const revalidate = 300;
-
-export default async function FoodPage() {
-  const { foods } = await loadFoods();
+/** `/food?meal=dinner` opens that meal. */
+export default async function FoodPage({ searchParams }: { searchParams: Promise<{ meal?: string | string[] }> }) {
+  const [{ foods }, { meal }, lang] = await Promise.all([loadFoods(), searchParams, currentLanguage()]);
   return (
-    <>
+    <MoreNames names={lang === 'en' ? {} : Object.fromEntries(foods.map((f) => [f.name, f.names[lang][0]]))}>
       <Nav active="food" />
-      <FoodDay foods={foods} />
+      <FoodDay foods={foods} asked={MEALS.find((m) => m.id === meal)?.id} />
       <History kind="food" />
-    </>
+    </MoreNames>
   );
 }

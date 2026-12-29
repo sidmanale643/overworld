@@ -1,0 +1,35 @@
+.note { position: relative; margin-top: 2px; color: var(--soft); }
+.note b { color: var(--ink); }
+.plot { position: relative; margin-top: 14px; height: 226px; }
+.plot svg { max-width: 100%; touch-action: pan-y; }
+
+.grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.base { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dot, .bar { fill: var(--train); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.dot { transition: r .15s ease-out; }
+
+.axis, .axisOn { font-size: 16px; fill: var(--soft); }
+.axisOn { fill: var(--ink); font-weight: 700; }
+/* The white edge keeps a value clear of any grid line behind it. */
+.value, .barValue { fill: var(--ink); font-weight: 700; stroke: var(--sheet); stroke-width: 8; stroke-linejoin: round; paint-order: stroke; }
+.value { font-size: 20px; }
+.barValue { font-size: 16px; }
+/* With twelve bars the value sits close to its taller neighbour. */
+.barValueTight { font-size: 15px; stroke-width: 3; }
+
+/* For screen readers: the same numbers as a table. */
+.unseen { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.change { position: relative; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.change::after { content: ''; position: absolute; inset: -12px -10px; }
+.change:hover { color: var(--ink); }
+.menu { position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; width: min(300px, 100%); padding: 8px; display: grid; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); }
+.menu button { min-height: 44px; padding: 3px 14px 0; border-radius: 10px; font-weight: 600; text-align: left; }
+.menu button:hover { box-shadow: inset 0 0 0 2.5px var(--line); }
+.menu button[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
+@media (min-width: 1240px) { .menu button { min-height: 36px; } }
+@media (max-width: 767px) {
+  .menu { width: 100%; }
+  .menu button { min-height: 48px; }
+}

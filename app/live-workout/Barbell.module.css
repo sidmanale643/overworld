@@ -1,0 +1,63 @@
+/* Sizes are the outside of the ink line. --k scales the plate heights in data.ts. */
+.barbell { --k: 1; --area: 150px; --plate: 40.5px; --between: 3.5px; --line: 2.5px; --pole: 14.5px; --round: 10px; --collar-w: 12.5px; --collar-h: 32.5px; --collar-at: 14px;
+  position: relative; width: 100%; margin-top: 12px; }
+.big { --k: 1.35; --area: 202px; margin-top: 28px; }
+/* The pole */
+.barbell::before { content: ''; position: absolute; left: 0; right: 0; top: calc((var(--area) - var(--pole)) / 2); height: var(--pole); border: solid var(--ink); border-width: var(--line) 0; background: #fff; }
+.frame { container-type: inline-size; position: relative; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 48px; }
+/* Plates sit 44px apart and get closer together only when many sets have been added. */
+.groups { --pitch: min(44px, calc((100cqw - var(--gaps) * 56px) / var(--plates))); display: flex; column-gap: clamp(50px, calc((100cqw - var(--plates) * var(--pitch)) / var(--gaps)), 136px); }
+/* As wide as its plates. A longer name runs on past them. */
+.group { flex: none; width: calc(var(--sets) * var(--pitch) - var(--between) - 2.5px); }
+.choose { display: block; width: 100%; text-align: left; border-radius: 12px; }
+.plates { position: relative; height: var(--area); margin: 0 -1.25px; display: flex; align-items: center; gap: var(--between); }
+.plates::before, .plates::after { content: ''; position: absolute; top: calc((var(--area) - var(--collar-h)) / 2); width: var(--collar-w); height: var(--collar-h); border-radius: 4px; background: var(--ink); }
+.plates::before { left: calc(var(--collar-at) * -1); }
+.plates::after { right: calc(var(--collar-at) * -1); }
+.plate { position: relative; flex: none; width: calc(var(--pitch) - var(--between)); height: calc(var(--h) * var(--k) * 1px + var(--line)); border: var(--line) solid var(--ink); border-radius: var(--round); background: #fff; overflow: hidden; }
+.plate::before { content: ''; position: absolute; inset: 0; background: var(--train); transform: scaleY(0); transform-origin: bottom; transition: transform .4s ease-out; }
+.plate[data-done]::before { transform: none; }
+.plate i { position: absolute; left: calc(50% - .8px); top: 14px; bottom: 14px; width: 1.6px; border-radius: 1px; background: var(--ink); }
+.plate[data-off] { border-color: #BDBCDA; }
+.plate[data-off] i { background: #BDBCDA; }
+.name { display: block; width: max-content; margin-top: 8px; font-size: 17px; color: var(--soft); }
+.now .name { font-weight: 700; color: var(--ink); }
+.choose:hover .name { color: var(--ink); }
+:root:not(:lang(en)) .name { width: auto; line-height: 1.25; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+.short { display: none; }
+.note { display: block; width: max-content; font-size: 17px; }
+.big .name { font-size: 20px; font-weight: 700; color: var(--ink); }
+
+/* Narrower: five columns, as wide as their number of sets. Plates fill what is left over. */
+@media (max-width: 1239px) {
+  .barbell { --plate: 31px; --between: 4px; --round: 9px; --collar-w: 9px; --collar-h: 28px; --collar-at: 11px; }
+  .frame { padding: 0 32px; }
+  .groups { display: grid; grid-template-columns: var(--columns); column-gap: 26px; }
+  .group { width: auto; }
+  .plates { margin: 0; max-width: calc(var(--sets) * (var(--plate) + var(--between)) - var(--between)); }
+  .plate { flex: 1 1 0; width: 0; min-width: 8px; }
+  .name { width: auto; max-width: 160px; line-height: 1.25; }
+  .note { width: auto; }
+  .big .name { font-size: 17px; }
+}
+@media (max-width: 1023px) { .barbell { --plate: 27px; } }
+@media (max-width: 767px) {
+  .barbell { --k: .4; --area: 62px; --plate: 12px; --between: 2px; --line: 2px; --pole: 9px; --round: 4px; --collar-w: 4px; --collar-h: 15px; --collar-at: 6px; margin-top: 4px; }
+  .big { --k: .62; --area: 94px; --plate: 13px; margin-top: 16px; }
+  .many { --line: 1.25px; --between: 1.5px; --round: 2.5px; }
+  .frame { padding: 0 20px; }
+  .groups { column-gap: 8px; }
+  .plates { margin-left: 6px; margin-right: 6px; }
+  .plates::before, .plates::after { border-radius: 1.5px; }
+  .plate { min-width: 4px; }
+  .plate i { display: none; }
+  .name { margin-top: 2px; font-size: 16px; white-space: nowrap; }
+  .big .name, .note { font-size: 16px; }
+  /* Their short names are too long for five columns, so these are smaller and may be cut off. The whole name is the title below. */
+  .groups:is(:lang(ta), :lang(ml), :lang(or)) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .groups:is(:lang(ta), :lang(ml), :lang(or)) .name { font-size: 13px; }
+  .long { display: none; }
+  .short { display: inline; }
+  .choose { padding: 2px 0 6px; }
+  .barbell:not(.big)::before { margin-top: 2px; }
+}

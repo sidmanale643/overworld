@@ -1,3 +1,4 @@
+import { useWords } from '../words/Words';
 import { MEALS, totalOf, type Entry, type Meal } from './data';
 import s from './Plate.module.css';
 
@@ -12,8 +13,9 @@ export function Plate({ logged, meal, onMeal, late }: {
   /** Wait for the page to scroll back to the plate before filling the bowl. */
   late: boolean;
 }) {
+  const { t, rich, number } = useWords();
   return (
-    <div className={late ? `${s.thali} ${s.late}` : s.thali} role="group" aria-label="Meals on your plate">
+    <div className={late ? `${s.thali} ${s.late}` : s.thali} role="group" aria-label={t('food.bowls')}>
       {MEALS.map((m) => {
         const eaten = logged[m.id].length ? totalOf(logged[m.id]) : null;
         return (
@@ -27,9 +29,9 @@ export function Plate({ logged, meal, onMeal, late }: {
               ))}
             </svg>
             <span className={s.label}>
-              <b>{m.label}</b>
+              <b>{t(`meal.${m.id}`)}</b>
               <span className={s.note}>
-                {eaten ? `${eaten.kcal.toLocaleString('en-GB')} kcal` : m.plan ? <>Plan: up to<br />{m.plan} kcal</> : 'Not logged'}
+                {eaten ? `${number(eaten.kcal)} kcal` : m.plan ? rich('food.plan', (most) => <span>{most}</span>, { kcal: m.plan }) : t('food.notLogged')}
               </span>
             </span>
           </button>
