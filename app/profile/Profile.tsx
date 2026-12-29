@@ -1,81 +1,53 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { saveProfile, useProfile, type Profile as Saved } from '../account/profile';
+import { saveProfile, useMe, type Me } from '../account/profile';
+import { useAccount } from '../account/session';
+import { questLogs } from '../history/store';
+import { levelOf, XP_PER_LEVEL } from '../quests/rules';
+import { useWords } from '../words/Words';
 import { Account } from './Account';
-import { DETAILS, LEVEL, type Details } from './data';
 import { DetailsForm } from './DetailsForm';
 import { GymMap } from './GymMap';
-import { Houses } from './Houses';
-import { Languages } from '../coach/Languages';
-import { Nav } from './Nav';
+import { Languages } from './Languages';
 import s from './profile.module.css';
+import ui from './ui.module.css';
 
-const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-
-/** The first letter as a reader sees it, so that a vowel sign stays with its consonant ("कि", not "क"). */
-function initialOf(name: string) {
-  const [first] = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(name);
-  return first ? first.segment.toUpperCase() : '';
+export function Profile() {
+  const { t } = useWords();
+  const me = useMe();
+  const account = useAccount();
+  /** Goes up when everything was deleted, so that the form starts again. */
+  const [wiped, setWiped] = useState(0);
+  if (me === 'failed') {
+    return <main className={s.main}><p className={s.head} role="alert">{t('profile.notLoaded')}</p></main>;
+  }
+  if (!me || account === undefined) return <main className={s.main} />;
+  return <Person key={`${account?.id} ${wiped}`} me={me} onDeleted={() => setWiped(wiped + 1)} />;
 }
 
-const detailsOf = (p: Saved): Details => ({
-  name: p.name, goals: p.goals, experience: p.experience, injuries: p.injuries, weight: p.weight_unit, distance: p.distance_unit,
-});
-
-/** `email` is who is signed in. */
-export function Profile({ email }: { email: string }) {
-  const profile = useProfile();
-  if (profile === 'failed') {
-    return (
-      <>
-        <Nav profile initial="" />
-        <main className={s.main}><p role="alert">Your profile could not be loaded. Check your connection, then open this page again.</p></main>
-      </>
-    );
-  }
-  // Without an account it is a made-up person's, and changes last until a reload.
-  return <Person key={profile?.id} loading={profile === undefined} start={profile ? detailsOf(profile) : DETAILS} email={email} />;
-}
-
-function Person({ start, loading, email }: { start: Details; loading: boolean; email: string }) {
-  const [saved, setSaved] = useState(start);
-
-  async function save(next: Details) {
-    const done = await saveProfile({
-      name: next.name, goals: next.goals, experience: next.experience, injuries: next.injuries,
-      weight_unit: next.weight, distance_unit: next.distance,
-    });
-    if (done) setSaved(next);
-    return done;
-  }
-
-  const { level, xp, xpMax, houses } = LEVEL;
-  const done = Math.floor((xp / xpMax) * houses);
-  const left = houses - done;
-
+function Person({ me, onDeleted }: { me: Me; onDeleted: () => void }) {
+  const { t } = useWords();
+  const { level, xp } = levelOf(questLogs.use() ?? []);
+  const { name, goals, experience, injuries } = me;
   return (
-    <>
-      <Nav profile initial={initialOf(saved.name)} level={level} xp={xp} xpMax={xpMax} />
-      <main className={s.main} style={loading ? { visibility: 'hidden' } : undefined}>
-        <div className={s.head}>
-          <h1>{saved.name || 'Your profile'}</h1>
-          <p>
-            Level {level}. Colour in {NUMBERS[left] ?? left} more {left === 1 ? 'house' : 'houses'}, {xpMax - xp} XP, to reach level {level + 1}.
-          </p>
+    <main className={s.main}>
+      <div className={s.head}>
+        <h1>{name || t('profile.yours')}</h1>
+        <p>{t('profile.level', { level, xp: XP_PER_LEVEL - xp, next: level + 1 })}</p>
+      </div>
+      <div className={s.columns}>
+        <div>
+          <DetailsForm saved={{ name, goals, experience, injuries }} onSave={saveProfile} />
+          <p className={s.more}><Link href="/about-you?from=profile" className={ui.link}>{t('profile.body')}</Link></p>
+          <Languages />
         </div>
-        <Houses total={houses} done={done} />
-        <div className={s.columns}>
-          <div>
-            <DetailsForm saved={saved} onSave={save} />
-            <Languages />
-          </div>
-          <div className={s.side}>
-            <GymMap />
-            <Account email={email} />
-          </div>
+        <div className={s.side}>
+          <GymMap />
+          <Account onDeleted={onDeleted} />
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

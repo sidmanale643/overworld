@@ -3,57 +3,64 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '../../lib/supabase/server';
+import type { Words } from '../words/dictionary';
+import { serverWords } from '../words/server';
 
-export type SignInState = { error?: string; note?: string; email?: string };
+/** `mode` is the form that this is the answer to. */
+export type SignInState = { mode?: 'signIn' | 'create'; error?: string; note?: string };
 
 const SHORTEST_PASSWORD = 8;
 
 const Form = z.object({
-  mode: z.enum(['sign-in', 'sign-up']),
-  email: z.email('Enter your email address').trim().toLowerCase(),
-  password: z.string().min(1, 'Enter your password'),
+  mode: z.enum(['signIn', 'create']),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  password: z.string().min(1),
   next: z.string().optional(),
 });
 
-/** Only paths on this site, so the link can't send people elsewhere after signing in. */
+/** Only pages of this site, so that a link can't send people elsewhere after signing in. */
 function safeNext(next: string | undefined) {
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/coach';
+  const here = 'http://here';
+  // Read as a browser reads it, which also drops tabs and turns backslashes around.
+  const url = next && URL.canParse(next, here) ? new URL(next, here) : null;
+  return url && url.origin === here && !url.pathname.startsWith('//') ? url.pathname + url.search + url.hash : '/today';
 }
 
 /** Turns Supabase's messages into ours. */
-function explain(code: string | undefined, message: string) {
+function explain(t: Words['t'], code: string | undefined, message: string) {
   switch (code) {
-    case 'invalid_credentials': return 'That email and password don’t match.';
+    case 'invalid_credentials': return t('signIn.wrong');
     case 'user_already_exists':
-    case 'email_exists': return 'There is already an account with that email. Sign in instead.';
-    case 'weak_password': return `Choose a stronger password, at least ${SHORTEST_PASSWORD} characters.`;
+    case 'email_exists': return t('signIn.taken');
+    case 'weak_password': return t('signIn.weak');
     case 'over_request_rate_limit':
-    case 'over_email_send_rate_limit': return 'Too many tries. Wait a minute, then try again.';
-    case 'email_not_confirmed': return 'Confirm your email first, using the link we sent you.';
-    default: return message || 'Something went wrong. Try again.';
+    case 'over_email_send_rate_limit': return t('signIn.tooMany');
+    case 'email_not_confirmed': return t('signIn.confirm');
+    default: return message || t('signIn.failed');
   }
 }
 
 export async function authenticate(_previous: SignInState, formData: FormData): Promise<SignInState> {
+  const { t } = await serverWords();
   const form = Form.safeParse(Object.fromEntries(formData));
-  const email = typeof formData.get('email') === 'string' ? (formData.get('email') as string) : '';
-  if (!form.success) return { error: form.error.issues[0].message, email };
-  const { mode, password, next } = form.data;
-  if (mode === 'sign-up' && password.length < SHORTEST_PASSWORD) {
-    return { error: `Choose a password of at least ${SHORTEST_PASSWORD} characters.`, email };
+  const asked = formData.get('mode') === 'create' ? 'create' : 'signIn';
+  if (!form.success) return { mode: asked, error: t(form.error.issues[0].path[0] === 'password' ? 'signIn.needPassword' : 'signIn.needEmail') };
+  const { mode, email, password, next } = form.data;
+  if (mode === 'create' && password.length < SHORTEST_PASSWORD) {
+    return { mode, error: t('signIn.short') };
   }
 
   const supabase = await createClient();
-  if (mode === 'sign-in') {
-    const { error } = await supabase.auth.signInWithPassword({ email: form.data.email, password });
-    if (error) return { error: explain(error.code, error.message), email };
-  } else {
-    const { data, error } = await supabase.auth.signUp({ email: form.data.email, password });
-    if (error) return { error: explain(error.code, error.message), email };
-    // With email confirmation on in Supabase, there is no session until they click the link.
-    if (!data.session) return { note: 'Check your email for a link to finish signing up.', email };
+  if (mode === 'signIn') {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { mode, error: explain(t, error.code, error.message) };
+    redirect(safeNext(next));
   }
-  redirect(safeNext(next));
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) return { mode, error: explain(t, error.code, error.message) };
+  // With email confirmation on in Supabase, there is no session until they click the link.
+  if (!data.session) return { mode, note: t('signIn.confirmNew') };
+  redirect('/about-you');
 }
 
 export async function signOut() {

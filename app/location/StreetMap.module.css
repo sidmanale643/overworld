@@ -1,0 +1,42 @@
+/* The map fades into the paper at the top and left, as it does on Today. */
+.map { overflow: hidden; }
+.map .canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+.map .canvas[data-ready] { opacity: 1; }
+.fadeLeft, .fadeTop { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* The part of the map that nothing covers. The figure's feet are exactly in the middle of it. */
+.clear { position: absolute; pointer-events: none; }
+.person { position: absolute; left: 50%; top: 50%; margin: -104px 0 0 -45px; animation: land .35s ease-out; }
+.person svg > :not(ellipse) { transition: transform .18s ease-out; }
+.person[data-moving] svg > :not(ellipse) { transform: translateY(-12px); }
+@keyframes land { from { transform: translateY(-28px); opacity: 0; } }
+
+.zoom { position: absolute; right: 48px; bottom: 40px; display: grid; gap: 8px; }
+.zoom button { font-size: 26px; font-weight: 600; }
+.credit { position: absolute; right: 48px; bottom: 8px; padding: 4px 8px 2px; border-radius: 8px; background: #fff; font-size: 14px; color: var(--soft); white-space: nowrap; }
+.credit a:hover { text-decoration: underline; }
+.failed { position: absolute; right: 48px; top: 104px; padding: 18px 20px; display: grid; gap: 12px; justify-items: start; border: 2.5px solid var(--ink); border-radius: 20px; background: #fff; font-weight: 600; }
+
+@media (min-width: 1024px) {
+  .holder { position: absolute; inset: 0; }
+  .map { position: absolute; inset: 0; }
+  .fadeLeft { width: calc(max(0px, (100% - 1440px) / 2) + 600px); height: 100%; background: linear-gradient(90deg, #fff calc(100% - 132px), #ffffff00); }
+  .fadeTop { width: 100%; height: 150px; background: linear-gradient(180deg, #fff 52%, #ffffff00); }
+  .clear { left: calc(max(0px, (100% - 1440px) / 2) + 470px); right: 0; top: 80px; bottom: 0; }
+}
+@media (max-width: 1023px) {
+  .holder { position: relative; flex: 1 0 clamp(300px, 46svh, 640px); }
+  .map { position: absolute; inset: 0; }
+  .fadeTop { width: 100%; height: 28px; background: linear-gradient(180deg, #fff, #ffffff00); }
+  .clear { inset: 0 0 24px; }
+  .zoom { right: 32px; bottom: 72px; }
+  .credit { right: 32px; bottom: 32px; }
+  .failed { left: 32px; right: 32px; top: 24px; }
+}
+@media (max-width: 767px) {
+  .holder { flex-basis: clamp(260px, 44svh, 420px); }
+  .zoom { right: 14px; bottom: 62px; gap: 6px; }
+  .zoom button { width: 44px; height: 44px; }
+  .credit { right: 14px; bottom: 30px; padding: 3px 6px 1px; font-size: 13px; }
+  .failed { left: 20px; right: 20px; }
+}
